@@ -1,4 +1,4 @@
-﻿<Window x:Class="LauncherC.MainWindow"
+<Window x:Class="LauncherC.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Aperture Science Development Center" 
@@ -160,7 +160,7 @@
                             </Border>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                            <TextBlock Text="Minecraft 1.21.1 NeoForge • C# v2.1.1 - PART II • " FontSize="11" Foreground="{DynamicResource BrushTextSecondary}"/>
+                            <TextBlock Text="Minecraft 1.21.1 NeoForge • C# v2.1.1 • " FontSize="11" Foreground="{DynamicResource BrushTextSecondary}"/>
                             <TextBlock x:Name="TxtThemeBadge" Text="MODERN 2.0" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextAccent}"/>
                         </StackPanel>
                     </StackPanel>
