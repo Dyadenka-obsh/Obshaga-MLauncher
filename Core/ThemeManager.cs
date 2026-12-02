@@ -8,15 +8,17 @@ namespace LauncherC.Core
     {
         Modern,
         Retro,
-        NewYear
+        NewYear,
+        Changed
     }
 
     /// <summary>
     /// Менеджер тем оформления для LauncherC.
     /// Поддерживает:
-    /// 1. Тема №1 — «Современная» (Aperture Modern 2.0 hi-tech).
-    /// 2. Тема №2 — «Ретро» (Aperture 1973 Terminal в стиле версии 1.2).
-    /// 3. Тема №3 — «Новогодняя» (New Year Edition: зимняя палитра, ледяные акценты и снегопад; по умолчанию с 1.12 по 10.01).
+    /// 1. «Современная» (Aperture Modern 2.0 hi-tech: глубокий тёмный фон и неоновые синие акценты, логотип logo_m.png).
+    /// 2. «Ретро 1973» (Aperture 1973 Terminal в стиле v1.2 с CRT-сканлайнами и логотипом logo_1973.png).
+    /// 3. «Новогодняя» (New Year Edition: зимняя палитра, ледяные акценты, снегопад; по умолчанию с 1.12 по 10.01).
+    /// 4. «Changed» (Dark Latex Lab: тёмный латекс, контрастный белый, уникальный латексный ползунок, логотип logo_m.png).
     /// </summary>
     public static class ThemeManager
     {
@@ -34,7 +36,7 @@ namespace LauncherC.Core
         }
 
         /// <summary>
-        /// Применяет тему (Modern, Retro или NewYear) ко всем ресурсам приложения на лету.
+        /// Применяет тему (Modern, Retro, NewYear или Changed) ко всем ресурсам приложения на лету.
         /// </summary>
         public static void ApplyTheme(AppTheme theme)
         {
@@ -87,31 +89,30 @@ namespace LauncherC.Core
                 res["ScanlinesVisibility"] = Visibility.Visible;
                 res["RetroBannerVisibility"] = Visibility.Visible;
                 res["ThemeTitleBadge"] = "TERMINAL 1973 (v1.2)";
-                res["LogoImageSource"] = "Assets/logo_1973.png";
+                res["LogoImageSource"] = "pack://application:,,,/Assets/logo_1973.png";
             }
             else if (theme == AppTheme.NewYear)
             {
                 // ===== НОВОГОДНЯЯ ТЕМА (WINTER / NEW YEAR EDITION) =====
-                res["BrushWindowBg"] = new SolidColorBrush(Color.FromRgb(0x0A, 0x15, 0x26));     // Ночное зимнее небо
-                res["BrushCardBg"] = new SolidColorBrush(Color.FromRgb(0x11, 0x22, 0x3B));       // Глубокий ледяной сапфир
-                res["BrushConsoleBg"] = new SolidColorBrush(Color.FromRgb(0x07, 0x0F, 0x1C));    // Тёмный морозный фон
-                res["BrushBorder"] = new SolidColorBrush(Color.FromRgb(0x25, 0x46, 0x70));       // Морозная рамка
-                res["BrushWindowBorder"] = new SolidColorBrush(Color.FromRgb(0x70, 0xD6, 0xFF)); // Ледяное сияние
+                res["BrushWindowBg"] = new SolidColorBrush(Color.FromRgb(0x0A, 0x15, 0x26));
+                res["BrushCardBg"] = new SolidColorBrush(Color.FromRgb(0x11, 0x22, 0x3B));
+                res["BrushConsoleBg"] = new SolidColorBrush(Color.FromRgb(0x07, 0x0F, 0x1C));
+                res["BrushBorder"] = new SolidColorBrush(Color.FromRgb(0x25, 0x46, 0x70));
+                res["BrushWindowBorder"] = new SolidColorBrush(Color.FromRgb(0x70, 0xD6, 0xFF));
 
-                res["BrushAccent"] = new SolidColorBrush(Color.FromRgb(0x5C, 0xE1, 0xE6));       // Морозный циан
+                res["BrushAccent"] = new SolidColorBrush(Color.FromRgb(0x5C, 0xE1, 0xE6));
                 res["BrushAccentHover"] = new SolidColorBrush(Color.FromRgb(0x8C, 0xEE, 0xF2));
                 res["BrushAccentPressed"] = new SolidColorBrush(Color.FromRgb(0x35, 0xB8, 0xBE));
                 res["BrushAccentText"] = new SolidColorBrush(Color.FromRgb(0x07, 0x12, 0x20));
 
-                res["BrushTextPrimary"] = new SolidColorBrush(Color.FromRgb(0xF1, 0xF8, 0xFF));  // Снежно-белый
-                res["BrushTextSecondary"] = new SolidColorBrush(Color.FromRgb(0x9A, 0xBA, 0xDC)); // Морозно-голубой
-                res["BrushTextAccent"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xD1, 0x66));   // Тёплое золото гирлянд
+                res["BrushTextPrimary"] = new SolidColorBrush(Color.FromRgb(0xF1, 0xF8, 0xFF));
+                res["BrushTextSecondary"] = new SolidColorBrush(Color.FromRgb(0x9A, 0xBA, 0xDC));
+                res["BrushTextAccent"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xD1, 0x66));
 
                 res["BrushBtnNormalBg"] = new SolidColorBrush(Color.FromRgb(0x16, 0x2D, 0x4C));
                 res["BrushBtnNormalHover"] = new SolidColorBrush(Color.FromRgb(0x20, 0x3F, 0x69));
                 res["BrushBtnNormalBorder"] = new SolidColorBrush(Color.FromRgb(0x32, 0x5A, 0x8C));
 
-                // Праздничная кнопка PLAY: рубиново-золотой градиент
                 var playGrad = new LinearGradientBrush(
                     Color.FromRgb(0xD6, 0x28, 0x28),
                     Color.FromRgb(0xF7, 0x7F, 0x00),
@@ -140,37 +141,38 @@ namespace LauncherC.Core
                 res["ScanlinesVisibility"] = Visibility.Collapsed;
                 res["RetroBannerVisibility"] = Visibility.Collapsed;
                 res["ThemeTitleBadge"] = "❄ NEW YEAR EDITION";
-                res["LogoImageSource"] = "Assets/icon.ico";
+                res["LogoImageSource"] = "pack://application:,,,/Assets/icon.ico";
             }
-            else
+            else if (theme == AppTheme.Changed)
             {
-                // ===== СОВРЕМЕННАЯ ТЕМА (MODERN HI-TECH APERTURE 2.0) =====
-                res["BrushWindowBg"] = new SolidColorBrush(Color.FromRgb(0x10, 0x12, 0x16));
-                res["BrushCardBg"] = new SolidColorBrush(Color.FromRgb(0x16, 0x18, 0x1F));
-                res["BrushConsoleBg"] = new SolidColorBrush(Color.FromRgb(0x0E, 0x10, 0x14));
-                res["BrushBorder"] = new SolidColorBrush(Color.FromRgb(0x25, 0x2A, 0x36));
-                res["BrushWindowBorder"] = new SolidColorBrush(Color.FromRgb(0xFF, 0x9A, 0x00));
+                // ===== ТЕМА CHANGED (DARK LATEX LAB) =====
+                res["BrushWindowBg"] = new SolidColorBrush(Color.FromRgb(0x09, 0x09, 0x0B));     // Глубокий тёмный латекс
+                res["BrushCardBg"] = new SolidColorBrush(Color.FromRgb(0x12, 0x12, 0x16));       // Матовые панели лаборатории
+                res["BrushConsoleBg"] = new SolidColorBrush(Color.FromRgb(0x05, 0x05, 0x07));    // Угольный терминал
+                res["BrushBorder"] = new SolidColorBrush(Color.FromRgb(0x27, 0x27, 0x2E));       // Графитовая окантовка
+                res["BrushWindowBorder"] = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5)); // Контрастный белый (маска)
 
-                res["BrushAccent"] = new SolidColorBrush(Color.FromRgb(0xFF, 0x9A, 0x00));
-                res["BrushAccentHover"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xAE, 0x33));
-                res["BrushAccentPressed"] = new SolidColorBrush(Color.FromRgb(0xCC, 0x6E, 0x00));
-                res["BrushAccentText"] = new SolidColorBrush(Color.FromRgb(0x0F, 0x11, 0x15));
+                res["BrushAccent"] = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));       // Кристально-белый акцент
+                res["BrushAccentHover"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+                res["BrushAccentPressed"] = new SolidColorBrush(Color.FromRgb(0xD4, 0xD4, 0xD8));
+                res["BrushAccentText"] = new SolidColorBrush(Color.FromRgb(0x09, 0x09, 0x0B));
 
-                res["BrushTextPrimary"] = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC));
-                res["BrushTextSecondary"] = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
-                res["BrushTextAccent"] = new SolidColorBrush(Color.FromRgb(0xFF, 0x9A, 0x00));
+                res["BrushTextPrimary"] = new SolidColorBrush(Color.FromRgb(0xFA, 0xFA, 0xFA));
+                res["BrushTextSecondary"] = new SolidColorBrush(Color.FromRgb(0xA1, 0xA1, 0xAA));
+                res["BrushTextAccent"] = new SolidColorBrush(Color.FromRgb(0xE4, 0xE4, 0xE7));
 
-                res["BrushBtnNormalBg"] = new SolidColorBrush(Color.FromRgb(0x1A, 0x1E, 0x26));
-                res["BrushBtnNormalHover"] = new SolidColorBrush(Color.FromRgb(0x26, 0x2D, 0x3B));
-                res["BrushBtnNormalBorder"] = new SolidColorBrush(Color.FromRgb(0x2A, 0x30, 0x3D));
+                res["BrushBtnNormalBg"] = new SolidColorBrush(Color.FromRgb(0x18, 0x18, 0x1D));
+                res["BrushBtnNormalHover"] = new SolidColorBrush(Color.FromRgb(0x26, 0x26, 0x2E));
+                res["BrushBtnNormalBorder"] = new SolidColorBrush(Color.FromRgb(0x3F, 0x3F, 0x46));
 
+                // Кнопка PLAY в стиле тёмного латекса с контрастной белой окантовкой
                 var playGrad = new LinearGradientBrush(
-                    Color.FromRgb(0xFF, 0x9A, 0x00),
-                    Color.FromRgb(0xE6, 0x7E, 0x00),
+                    Color.FromRgb(0x20, 0x20, 0x26),
+                    Color.FromRgb(0x0B, 0x0B, 0x0E),
                     new Point(0, 0), new Point(1, 1));
                 res["BrushPlayBtnBg"] = playGrad;
-                res["BrushPlayBtnText"] = new SolidColorBrush(Color.FromRgb(0x0F, 0x11, 0x15));
-                res["BrushPlayBtnBorder"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xAE, 0x33));
+                res["BrushPlayBtnText"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+                res["BrushPlayBtnBorder"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
 
                 res["FontFamilyMain"] = new FontFamily("Segoe UI");
                 res["FontFamilyMono"] = new FontFamily("Consolas");
@@ -180,9 +182,62 @@ namespace LauncherC.Core
                 res["CornerRadiusButton"] = new CornerRadius(6);
                 res["CornerRadiusThumb"] = new CornerRadius(4);
 
-                res["BrushScrollTrack"] = new SolidColorBrush(Color.FromRgb(0x0E, 0x10, 0x14));
-                res["BrushScrollThumb"] = new SolidColorBrush(Color.FromRgb(0x28, 0x30, 0x40));
-                res["BrushScrollThumbHover"] = new SolidColorBrush(Color.FromRgb(0xFF, 0x9A, 0x00));
+                res["BrushScrollTrack"] = new SolidColorBrush(Color.FromRgb(0x05, 0x05, 0x07));
+                res["BrushScrollThumb"] = new SolidColorBrush(Color.FromRgb(0x32, 0x32, 0x3A));
+                res["BrushScrollThumbHover"] = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
+
+                if (Application.Current?.TryFindResource("ChangedSliderStyle") is Style changedSlider)
+                {
+                    res["ThemedSliderStyle"] = changedSlider;
+                }
+
+                res["ScanlinesVisibility"] = Visibility.Collapsed;
+                res["RetroBannerVisibility"] = Visibility.Collapsed;
+                res["ThemeTitleBadge"] = "CHANGED // DARK LATEX";
+                res["LogoImageSource"] = "pack://application:,,,/Assets/logo_m.png";
+            }
+            else
+            {
+                // ===== СОВРЕМЕННАЯ ТЕМА (MODERN HI-TECH APERTURE BLUE) =====
+                res["BrushWindowBg"] = new SolidColorBrush(Color.FromRgb(0x0B, 0x10, 0x18));
+                res["BrushCardBg"] = new SolidColorBrush(Color.FromRgb(0x12, 0x19, 0x26));
+                res["BrushConsoleBg"] = new SolidColorBrush(Color.FromRgb(0x08, 0x0C, 0x13));
+                res["BrushBorder"] = new SolidColorBrush(Color.FromRgb(0x1E, 0x2B, 0x40));
+                res["BrushWindowBorder"] = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8)); // Aperture Blue
+
+                res["BrushAccent"] = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8));
+                res["BrushAccentHover"] = new SolidColorBrush(Color.FromRgb(0x60, 0xCD, 0xFA));
+                res["BrushAccentPressed"] = new SolidColorBrush(Color.FromRgb(0x02, 0x84, 0xC7));
+                res["BrushAccentText"] = new SolidColorBrush(Color.FromRgb(0x08, 0x0E, 0x17));
+
+                res["BrushTextPrimary"] = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC));
+                res["BrushTextSecondary"] = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
+                res["BrushTextAccent"] = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8));
+
+                res["BrushBtnNormalBg"] = new SolidColorBrush(Color.FromRgb(0x16, 0x20, 0x30));
+                res["BrushBtnNormalHover"] = new SolidColorBrush(Color.FromRgb(0x1F, 0x2D, 0x44));
+                res["BrushBtnNormalBorder"] = new SolidColorBrush(Color.FromRgb(0x28, 0x3A, 0x56));
+
+                // Кнопка PLAY в современном синем стиле с градиентом
+                var playGrad = new LinearGradientBrush(
+                    Color.FromRgb(0x0E, 0xA5, 0xE9),
+                    Color.FromRgb(0x25, 0x63, 0xEB),
+                    new Point(0, 0), new Point(1, 1));
+                res["BrushPlayBtnBg"] = playGrad;
+                res["BrushPlayBtnText"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+                res["BrushPlayBtnBorder"] = new SolidColorBrush(Color.FromRgb(0x7D, 0xD3, 0xFC));
+
+                res["FontFamilyMain"] = new FontFamily("Segoe UI");
+                res["FontFamilyMono"] = new FontFamily("Consolas");
+
+                res["CornerRadiusWindow"] = new CornerRadius(0);
+                res["CornerRadiusCard"] = new CornerRadius(10);
+                res["CornerRadiusButton"] = new CornerRadius(6);
+                res["CornerRadiusThumb"] = new CornerRadius(4);
+
+                res["BrushScrollTrack"] = new SolidColorBrush(Color.FromRgb(0x08, 0x0C, 0x13));
+                res["BrushScrollThumb"] = new SolidColorBrush(Color.FromRgb(0x24, 0x36, 0x52));
+                res["BrushScrollThumbHover"] = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8));
 
                 if (Application.Current?.TryFindResource("ModernSliderStyle") is Style modernSlider)
                 {
@@ -191,15 +246,15 @@ namespace LauncherC.Core
 
                 res["ScanlinesVisibility"] = Visibility.Collapsed;
                 res["RetroBannerVisibility"] = Visibility.Collapsed;
-                res["ThemeTitleBadge"] = "MODERN 2.0";
-                res["LogoImageSource"] = "Assets/icon.ico";
+                res["ThemeTitleBadge"] = "MODERN 2.1 BLUE";
+                res["LogoImageSource"] = "pack://application:,,,/Assets/logo_m.png";
             }
 
             ThemeChanged?.Invoke(CurrentTheme);
         }
 
         /// <summary>
-        /// Циклически переключает тему (Modern -> Retro -> NewYear -> Modern).
+        /// Циклически переключает тему (Modern -> Retro -> NewYear -> Changed -> Modern).
         /// </summary>
         public static AppTheme ToggleTheme()
         {
@@ -207,6 +262,7 @@ namespace LauncherC.Core
             {
                 AppTheme.Modern => AppTheme.Retro,
                 AppTheme.Retro => AppTheme.NewYear,
+                AppTheme.NewYear => AppTheme.Changed,
                 _ => AppTheme.Modern
             };
             ApplyTheme(target);
@@ -214,8 +270,7 @@ namespace LauncherC.Core
         }
 
         /// <summary>
-        /// Парсит строковое название темы ("modern", "retro", "newyear" или "auto").
-        /// При "auto" или пустом значении в период с 1.12 по 10.01 выбирает новогоднюю тему.
+        /// Парсит строковое название темы ("modern", "retro", "newyear", "changed" или "auto").
         /// </summary>
         public static AppTheme Parse(string? name)
         {
@@ -231,6 +286,10 @@ namespace LauncherC.Core
             {
                 return AppTheme.NewYear;
             }
+            if (string.Equals(name, "changed", StringComparison.OrdinalIgnoreCase))
+            {
+                return AppTheme.Changed;
+            }
             return AppTheme.Modern;
         }
 
@@ -240,6 +299,7 @@ namespace LauncherC.Core
             {
                 AppTheme.Retro => "retro",
                 AppTheme.NewYear => "newyear",
+                AppTheme.Changed => "changed",
                 _ => "modern"
             };
         }

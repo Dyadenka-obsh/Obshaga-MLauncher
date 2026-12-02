@@ -44,7 +44,12 @@ namespace LauncherC.UI
 
         private void ApplySliderStyle(AppTheme theme)
         {
-            string key = theme == AppTheme.Modern ? "ModernSliderStyle" : "RetroSliderStyle";
+            string key = theme switch
+            {
+                AppTheme.Retro => "RetroSliderStyle",
+                AppTheme.Changed => "ChangedSliderStyle",
+                _ => "ModernSliderStyle"
+            };
             if (Application.Current?.TryFindResource(key) is Style appStyle)
             {
                 SliderRam.Style = appStyle;
@@ -112,13 +117,28 @@ namespace LauncherC.UI
             ApplySliderStyle(AppTheme.NewYear);
         }
 
+        private void BtnThemeChanged_Click(object sender, RoutedEventArgs e)
+        {
+            ThemeManager.ApplyTheme(AppTheme.Changed);
+            _settings.Theme = "changed";
+            UpdateThemeButtonStates(AppTheme.Changed);
+            ApplySliderStyle(AppTheme.Changed);
+        }
+
         private void UpdateThemeButtonStates(AppTheme active)
         {
             SetThemeBtnActive(BtnThemeModern, active == AppTheme.Modern);
             SetThemeBtnActive(BtnThemeRetro, active == AppTheme.Retro);
             SetThemeBtnActive(BtnThemeNewYear, active == AppTheme.NewYear);
+            SetThemeBtnActive(BtnThemeChanged, active == AppTheme.Changed);
 
-            SliderRam.Style = (Style)FindResource(active == AppTheme.Retro ? "RetroSliderStyle" : "ModernSliderStyle");
+            string sliderKey = active switch
+            {
+                AppTheme.Retro => "RetroSliderStyle",
+                AppTheme.Changed => "ChangedSliderStyle",
+                _ => "ModernSliderStyle"
+            };
+            SliderRam.Style = (Style)FindResource(sliderKey);
         }
 
         private static void SetThemeBtnActive(Button btn, bool isActive)
@@ -144,6 +164,7 @@ namespace LauncherC.UI
             BtnThemeModern.Content = _loc["theme_opt_modern"];
             BtnThemeRetro.Content = _loc["theme_opt_retro"];
             BtnThemeNewYear.Content = _loc["theme_opt_newyear"];
+            BtnThemeChanged.Content = _loc["theme_opt_changed"];
 
             LblGameDir.Text = _loc["game_dir_label"];
             BtnBrowsePath.Content = _loc["game_dir_browse"];

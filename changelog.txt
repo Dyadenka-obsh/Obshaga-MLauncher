@@ -1,3 +1,17 @@
+VERSION 2.1.1 - VISUAL REDESIGN & CHANGED EDITION
+1. Added Changed Theme (Dark Latex Lab):
+   - Deep dark latex palette with crisp white contrast accents and custom ChangedSliderStyle thumb.
+2. Redesigned Modern 2.1 Theme:
+   - Shifted accent palette from amber orange to high-tech Aperture Blue (#38BDF8 / #0EA5E9).
+   - Integrated Assets/logo_m.png in both Modern and Changed themes.
+3. Dynamic & Theme-Specific Sliders:
+   - Updated ModernSliderStyle to follow active theme accent colors dynamically (blue in Modern, ice cyan in New Year).
+   - Added unique Dark Latex slider styling for the Changed theme.
+4. Custom Account Type Icons:
+   - Added distinct icons for each auth mode: Aperture logo (Ely.by), pixel-art Steve head (Offline/Pirate), and 4-color Microsoft logo (Official).
+5. Styled Windows Installer (Inno Setup 6):
+   - Switched installer to dark mode (WizardStyle=modern dark) with dark-blue Aperture branding and auto-generated logo_m.png banners.
+
 VERSION 2.1.0 - WINTER & AUTO-UPDATE EDITION
 1. Added built-in One-Click Auto-Updater:
    - Automatically fetches release ZIP assets from GitHub Releases and displays an in-app Update Dialog with release notes and download progress bar.

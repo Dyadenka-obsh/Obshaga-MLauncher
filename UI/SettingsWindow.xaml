@@ -146,20 +146,27 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                            <Button x:Name="BtnThemeModern" Grid.Column="0" Content="Современная 2.0" 
-                                    Style="{StaticResource ModernBtn}" Margin="0,0,4,0" Height="36" 
+                            <Button x:Name="BtnThemeModern" Grid.Row="0" Grid.Column="0" Content="Современная 2.1" 
+                                    Style="{StaticResource ModernBtn}" Margin="0,0,4,6" Height="34" 
                                     Click="BtnThemeModern_Click"/>
 
-                            <Button x:Name="BtnThemeRetro" Grid.Column="1" Content="Ретро 1973 (v1.2)" 
-                                    Style="{StaticResource ModernBtn}" Margin="2,0,2,0" Height="36" 
+                            <Button x:Name="BtnThemeRetro" Grid.Row="0" Grid.Column="1" Content="Ретро 1973 (v1.2)" 
+                                    Style="{StaticResource ModernBtn}" Margin="4,0,0,6" Height="34" 
                                     Click="BtnThemeRetro_Click"/>
 
-                            <Button x:Name="BtnThemeNewYear" Grid.Column="2" Content="Новогодняя ❄" 
-                                    Style="{StaticResource ModernBtn}" Margin="4,0,0,0" Height="36" 
+                            <Button x:Name="BtnThemeNewYear" Grid.Row="1" Grid.Column="0" Content="Новогодняя ❄" 
+                                    Style="{StaticResource ModernBtn}" Margin="0,0,4,0" Height="34" 
                                     Click="BtnThemeNewYear_Click"/>
+
+                            <Button x:Name="BtnThemeChanged" Grid.Row="1" Grid.Column="1" Content="Changed" 
+                                    Style="{StaticResource ModernBtn}" Margin="4,0,0,0" Height="34" 
+                                    Click="BtnThemeChanged_Click"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -310,7 +317,7 @@
         <!-- Footer -->
         <DockPanel Grid.Row="2" Margin="0,10,0,0">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="v2.1.0 C# Edition" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11"/>
+                <TextBlock Text="v2.1.1 C# Edition" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11"/>
             </StackPanel>
             
             <Button x:Name="BtnSaveClose" DockPanel.Dock="Right" Content="Сохранить и закрыть" 

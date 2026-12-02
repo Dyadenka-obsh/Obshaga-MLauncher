@@ -118,6 +118,8 @@
     "log_packwiz_success": "[PACKWIZ] Modpack synchronization completed successfully.",
     "theme_btn_newyear": "❄ THEME: NEW YEAR",
     "theme_opt_newyear": "New Year ❄",
+    "theme_btn_changed": "🐾 THEME: CHANGED",
+    "theme_opt_changed": "Changed",
     "update_dialog_title": "Aperture Launcher Update Available",
     "update_changelog_label": "Release Notes:",
     "update_btn_download": "Install Update",

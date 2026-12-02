@@ -153,6 +153,7 @@ namespace LauncherC
             {
                 AppTheme.Retro => _loc["theme_opt_retro"],
                 AppTheme.NewYear => _loc["theme_opt_newyear"],
+                AppTheme.Changed => _loc["theme_opt_changed"],
                 _ => _loc["theme_opt_modern"]
             };
         }
@@ -184,10 +185,15 @@ namespace LauncherC
                 BtnThemeToggle.Content = _loc["theme_btn_newyear"];
                 TxtThemeBadge.Text = "❄ NEW YEAR EDITION";
             }
+            else if (theme == AppTheme.Changed)
+            {
+                BtnThemeToggle.Content = _loc["theme_btn_changed"];
+                TxtThemeBadge.Text = "CHANGED // DARK LATEX";
+            }
             else
             {
                 BtnThemeToggle.Content = _loc["theme_btn_modern"];
-                TxtThemeBadge.Text = "MODERN 2.0";
+                TxtThemeBadge.Text = "MODERN 2.1 BLUE";
             }
 
             UpdateSnowfall(theme == AppTheme.NewYear);
@@ -439,9 +445,12 @@ namespace LauncherC
         private void UpdateAuthModeDisplay()
         {
             var mode = AuthService.ResolveAuthMode(_settings);
+            IconAuthEly.Visibility = mode == AuthMode.ElyBy ? Visibility.Visible : Visibility.Collapsed;
+            IconAuthPirate.Visibility = mode == AuthMode.Pirate ? Visibility.Visible : Visibility.Collapsed;
+            IconAuthMicrosoft.Visibility = mode == AuthMode.Microsoft ? Visibility.Visible : Visibility.Collapsed;
+
             if (mode == AuthMode.Pirate)
             {
-                TxtAuthIcon.Text = "⚪";
                 TxtAuthMode.Text = _loc["auth_pirate"];
                 TxtAuthMode.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
                 BtnMsLogin.Visibility = Visibility.Collapsed;
@@ -449,7 +458,6 @@ namespace LauncherC
             }
             else if (mode == AuthMode.Microsoft)
             {
-                TxtAuthIcon.Text = "🟦";
                 TxtAuthMode.Text = _loc["auth_microsoft"];
                 TxtAuthMode.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextAccent");
                 BtnMsLogin.Visibility = Visibility.Visible;
@@ -462,7 +470,6 @@ namespace LauncherC
             }
             else
             {
-                TxtAuthIcon.Text = "🔶";
                 TxtAuthMode.Text = _loc["auth_ely"];
                 TxtAuthMode.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextAccent");
                 BtnMsLogin.Visibility = Visibility.Collapsed;

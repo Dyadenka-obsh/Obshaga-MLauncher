@@ -1,8 +1,8 @@
-# Aperture Science Minecraft Launcher (LauncherC v2.1.0)
+# Aperture Science Minecraft Launcher (LauncherC v2.1.1)
 
 [![.NET 10](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/Version-2.1.0-FF9A00)](https://github.com/Dyadenka-obsh/Obshaga-MLauncher)
+[![Version](https://img.shields.io/badge/Version-2.1.1-38BDF8)](https://github.com/Dyadenka-obsh/Obshaga-MLauncher)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%2B%20NeoForge-357A38?logo=minecraft)](https://neoforged.net/)
 [![Project](https://img.shields.io/badge/Project-OBSHAGA-FF9A00)](https://discord.gg/obshagaf)
 

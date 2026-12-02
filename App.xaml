@@ -162,7 +162,7 @@
         </Style>
 
         <!-- ============================================== -->
-        <!-- MODERN 2.0 SLIDER (Completely redesigned)     -->
+        <!-- MODERN 2.0 & NEW YEAR SLIDER (Dynamic Accent)  -->
         <!-- ============================================== -->
         <Style x:Key="ModernSliderStyle" TargetType="Slider">
             <Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/>
@@ -173,13 +173,13 @@
                     <ControlTemplate TargetType="Slider">
                         <Grid VerticalAlignment="Center">
                             <!-- Modern Pill Track -->
-                            <Border Height="6" Background="#0E1217" BorderBrush="#1F2633" BorderThickness="1" CornerRadius="3" VerticalAlignment="Center" Margin="5,0"/>
+                            <Border Height="6" Background="{DynamicResource BrushConsoleBg}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="3" VerticalAlignment="Center" Margin="5,0"/>
                             <Track x:Name="PART_Track">
                                 <Track.DecreaseRepeatButton>
                                     <RepeatButton Command="{x:Static Slider.DecreaseLarge}">
                                         <RepeatButton.Template>
                                             <ControlTemplate TargetType="RepeatButton">
-                                                <Border Height="6" Background="#FF9A00" CornerRadius="3,0,0,3" Margin="5,0,0,0" Opacity="0.9"/>
+                                                <Border Height="6" Background="{DynamicResource BrushAccent}" CornerRadius="3,0,0,3" Margin="5,0,0,0" Opacity="0.92"/>
                                             </ControlTemplate>
                                         </RepeatButton.Template>
                                     </RepeatButton>
@@ -188,14 +188,81 @@
                                     <Thumb>
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
-                                                <!-- High-tech glowing circular knob -->
-                                                <Grid Width="22" Height="22" Cursor="Hand">
-                                                    <Ellipse Fill="#FF9A00">
-                                                        <Ellipse.Effect>
-                                                            <DropShadowEffect Color="#FF9A00" BlurRadius="10" ShadowDepth="0" Opacity="0.8"/>
-                                                        </Ellipse.Effect>
-                                                    </Ellipse>
-                                                    <Ellipse Width="8" Height="8" Fill="#0E1217"/>
+                                                <!-- Dynamic Neon Glow Knob -->
+                                                <Grid Width="24" Height="24" Cursor="Hand">
+                                                    <Ellipse Width="24" Height="24" Fill="{DynamicResource BrushAccent}" Opacity="0.28"/>
+                                                    <Ellipse Width="16" Height="16" Fill="{DynamicResource BrushAccent}"/>
+                                                    <Ellipse Width="6" Height="6" Fill="{DynamicResource BrushConsoleBg}"/>
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Cursor" Value="Hand"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.IncreaseLarge}">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============================================== -->
+        <!-- CHANGED SLIDER (Dark Latex & White Mask)       -->
+        <!-- ============================================== -->
+        <Style x:Key="ChangedSliderStyle" TargetType="Slider">
+            <Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid VerticalAlignment="Center">
+                            <!-- Dark Latex Track -->
+                            <Border Height="8" Background="#070709" BorderBrush="#2E2E38" BorderThickness="1" CornerRadius="4" VerticalAlignment="Center" Margin="5,0"/>
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.DecreaseLarge}">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="8" CornerRadius="4,0,0,4" Margin="5,0,0,0">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                            <GradientStop Color="#27272E" Offset="0"/>
+                                                            <GradientStop Color="#A1A1AA" Offset="0.6"/>
+                                                            <GradientStop Color="#FFFFFF" Offset="1"/>
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <!-- Dark Latex Mask-Style Knob -->
+                                                <Grid Width="24" Height="24" Cursor="Hand">
+                                                    <Ellipse Width="24" Height="24" Fill="#FFFFFF" Opacity="0.18"/>
+                                                    <Ellipse Width="18" Height="18" Fill="#09090C" Stroke="#FFFFFF" StrokeThickness="2.2"/>
+                                                    <!-- Subtle white latex crystal shine -->
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Ellipse Width="3" Height="4" Fill="#FFFFFF" Margin="0,0,2,0"/>
+                                                        <Ellipse Width="3" Height="4" Fill="#FFFFFF"/>
+                                                    </StackPanel>
                                                 </Grid>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">

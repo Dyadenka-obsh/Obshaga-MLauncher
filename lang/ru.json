@@ -118,6 +118,8 @@
     "log_packwiz_success": "[PACKWIZ] Синхронизация сборки успешно завершена.",
     "theme_btn_newyear": "❄ ТЕМА: НОВЫЙ ГОД",
     "theme_opt_newyear": "Новогодняя ❄",
+    "theme_btn_changed": "🐾 ТЕМА: CHANGED",
+    "theme_opt_changed": "Changed",
     "update_dialog_title": "Доступно обновление Aperture Launcher",
     "update_changelog_label": "Список изменений:",
     "update_btn_download": "Установить обновление",
