@@ -430,7 +430,6 @@ namespace LauncherC.Core
                 MaximumRamMb = safeRam,
                 ExtraJvmArguments = jvmArgs.Select(a => new MArgument(a)).ToList(),
                 ServerIp = Config.ServerHost,
-                ServerPort = Config.ServerPort,
                 GameLauncherName = "ApertureLauncherC",
                 GameLauncherVersion = Config.CurrentVersion
             };

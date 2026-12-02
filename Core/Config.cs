@@ -48,14 +48,9 @@ namespace LauncherC.Core
         #region Сервер проекта OBSHAGA
 
         /// <summary>
-        /// Хост игрового сервера для автоматического прямого подключения при запуске.
+        /// Полноценный DNS-домен игрового сервера (SRV-резолвинг без указания порта).
         /// </summary>
-        public const string ServerHost = "obshaga.my-craft.cc";
-
-        /// <summary>
-        /// Порт игрового сервера.
-        /// </summary>
-        public const int ServerPort = 37015;
+        public const string ServerHost = "obshaga.my-craft.cc.";
 
         #endregion
 

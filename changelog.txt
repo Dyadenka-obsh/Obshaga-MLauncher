@@ -1,9 +1,10 @@
 VERSION 2.1.1b - VISUAL REDESIGN & CHANGED EDITION
 1. Added Changed Theme (Dark Latex Lab):
-   - Deep dark latex palette with crisp white contrast accents, custom ChangedSliderStyle thumb, and dripping dark latex visual overlay.
+   - Deep dark latex palette with crisp white contrast accents, custom ChangedSliderStyle thumb, compact edge dripping decor, and latex-dripping buttons.
 2. Redesigned Modern 2.1 Theme:
    - Shifted accent palette from amber orange to high-tech Aperture Blue (#38BDF8 / #0EA5E9).
    - Added dedicated theme logo banner area displaying Assets/logo_m.png in both Modern and Changed themes.
+3. Switched server auto-connect to full DNS domain (obshaga.my-craft.cc.) without explicit port.
 3. Dynamic & Theme-Specific Sliders:
    - Updated ModernSliderStyle to follow active theme accent colors dynamically (blue in Modern, ice cyan in New Year).
    - Added unique Dark Latex slider styling for the Changed theme.

@@ -30,12 +30,19 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" 
-                                BorderBrush="{TemplateBinding BorderBrush}" 
-                                BorderThickness="{TemplateBinding BorderThickness}" 
-                                CornerRadius="{DynamicResource CornerRadiusButton}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                    BorderBrush="{TemplateBinding BorderBrush}" 
+                                    BorderThickness="{TemplateBinding BorderThickness}" 
+                                    CornerRadius="{DynamicResource CornerRadiusButton}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                            </Border>
+                            <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill"
+                                  Height="6" Margin="6,0,6,-5" IsHitTestVisible="False"
+                                  Visibility="{DynamicResource ChangedDecorVisibility}"
+                                  Fill="#09090C" Stroke="#80FFFFFF" StrokeThickness="0.7"
+                                  Data="M 0,0 L 100,0 L 100,2 C 92,2 90,6 85,6 C 80,6 78,1 66,1 C 54,1 52,5 46,5 C 40,5 38,1 26,1 C 18,1 16,5 11,5 C 6,5 4,2 0,2 Z"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="{DynamicResource BrushBtnNormalHover}"/>
@@ -58,12 +65,19 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" 
-                                BorderBrush="{TemplateBinding BorderBrush}" 
-                                BorderThickness="{TemplateBinding BorderThickness}" 
-                                CornerRadius="{DynamicResource CornerRadiusButton}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                    BorderBrush="{TemplateBinding BorderBrush}" 
+                                    BorderThickness="{TemplateBinding BorderThickness}" 
+                                    CornerRadius="{DynamicResource CornerRadiusButton}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                            </Border>
+                            <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill"
+                                  Height="6" Margin="6,0,6,-5" IsHitTestVisible="False"
+                                  Visibility="{DynamicResource ChangedDecorVisibility}"
+                                  Fill="#09090C" Stroke="#80FFFFFF" StrokeThickness="0.7"
+                                  Data="M 0,0 L 100,0 L 100,2 C 92,2 90,6 85,6 C 80,6 78,1 66,1 C 54,1 52,5 46,5 C 40,5 38,1 26,1 C 18,1 16,5 11,5 C 6,5 4,2 0,2 Z"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="{DynamicResource BrushAccentHover}"/>
@@ -85,12 +99,19 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" 
-                                BorderBrush="{TemplateBinding BorderBrush}" 
-                                BorderThickness="{TemplateBinding BorderThickness}" 
-                                CornerRadius="{DynamicResource CornerRadiusButton}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                    BorderBrush="{TemplateBinding BorderBrush}" 
+                                    BorderThickness="{TemplateBinding BorderThickness}" 
+                                    CornerRadius="{DynamicResource CornerRadiusButton}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                            </Border>
+                            <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill"
+                                  Height="6" Margin="6,0,6,-5" IsHitTestVisible="False"
+                                  Visibility="{DynamicResource ChangedDecorVisibility}"
+                                  Fill="#09090C" Stroke="#80FFFFFF" StrokeThickness="0.7"
+                                  Data="M 0,0 L 100,0 L 100,2 C 92,2 90,6 85,6 C 80,6 78,1 66,1 C 54,1 52,5 46,5 C 40,5 38,1 26,1 C 18,1 16,5 11,5 C 6,5 4,2 0,2 Z"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="#451A20"/>

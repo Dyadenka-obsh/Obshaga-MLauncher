@@ -29,12 +29,20 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" 
-                                BorderBrush="{TemplateBinding BorderBrush}" 
-                                BorderThickness="{TemplateBinding BorderThickness}" 
-                                CornerRadius="{DynamicResource CornerRadiusButton}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                    BorderBrush="{TemplateBinding BorderBrush}" 
+                                    BorderThickness="{TemplateBinding BorderThickness}" 
+                                    CornerRadius="{DynamicResource CornerRadiusButton}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                            </Border>
+                            <!-- Латексные подтёки вниз для темы Changed -->
+                            <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill"
+                                  Height="7" Margin="6,0,6,-6" IsHitTestVisible="False"
+                                  Visibility="{DynamicResource ChangedDecorVisibility}"
+                                  Fill="#09090C" Stroke="#80FFFFFF" StrokeThickness="0.7"
+                                  Data="M 0,0 L 100,0 L 100,2 C 92,2 90,7 85,7 C 80,7 78,1 66,1 C 54,1 52,5 46,5 C 40,5 38,1 26,1 C 18,1 16,6 11,6 C 6,6 4,2 0,2 Z"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="{DynamicResource BrushBtnNormalHover}"/>
@@ -65,15 +73,23 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" 
-                                BorderBrush="{TemplateBinding BorderBrush}" 
-                                BorderThickness="{TemplateBinding BorderThickness}" 
-                                CornerRadius="{DynamicResource CornerRadiusButton}">
-                            <Border.Effect>
-                                <DropShadowEffect Color="#000000" BlurRadius="14" Opacity="0.45" ShadowDepth="0"/>
-                            </Border.Effect>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                    BorderBrush="{TemplateBinding BorderBrush}" 
+                                    BorderThickness="{TemplateBinding BorderThickness}" 
+                                    CornerRadius="{DynamicResource CornerRadiusButton}">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#000000" BlurRadius="14" Opacity="0.45" ShadowDepth="0"/>
+                                </Border.Effect>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                            </Border>
+                            <!-- Латексные подтёки вниз для кнопки PLAY в теме Changed -->
+                            <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill"
+                                  Height="10" Margin="10,0,10,-9" IsHitTestVisible="False"
+                                  Visibility="{DynamicResource ChangedDecorVisibility}"
+                                  Fill="#09090C" Stroke="#CCFFFFFF" StrokeThickness="0.9"
+                                  Data="M 0,0 L 100,0 L 100,2 C 94,2 91,10 86,10 C 81,10 78,2 68,2 C 58,2 55,8 49,8 C 43,8 40,2 30,2 C 21,2 18,9 13,9 C 8,9 5,2 0,2 Z"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource BrushAccentHover}"/>
@@ -382,7 +398,7 @@
                         <StackPanel>
                             <!-- Server & Active Directory Info -->
                             <DockPanel Margin="0,0,0,8">
-                                <TextBlock Text="Сервер: obshaga.my-craft.cc:37015" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11"/>
+                                <TextBlock Text="Сервер: obshaga.my-craft.cc." Foreground="{DynamicResource BrushTextSecondary}" FontSize="11"/>
                                 <TextBlock x:Name="TxtRamHint" Text="4096 MB" HorizontalAlignment="Right" Foreground="{DynamicResource BrushTextAccent}" FontSize="11" FontWeight="Bold"/>
                             </DockPanel>
 
@@ -403,18 +419,17 @@
 
         <!-- CHANGED DARK LATEX DRIPPING OVERLAY (Visible in Changed Theme) -->
         <Grid Visibility="{DynamicResource ChangedDecorVisibility}" IsHitTestVisible="False">
-            <!-- Верхние подтёки чёрного латекса с контрастным белым бликом -->
-            <Path VerticalAlignment="Top" HorizontalAlignment="Stretch" Stretch="Fill" Height="38" Opacity="0.95"
-                  Fill="#040406" Stroke="#45FFFFFF" StrokeThickness="1.2"
-                  Data="M 0,0 L 1080,0 L 1080,10 C 1055,10 1050,34 1038,34 C 1026,34 1022,12 995,12 C 972,12 965,24 952,24 C 938,24 934,8 890,8 C 855,8 848,30 834,30 C 820,30 816,10 770,10 C 735,10 726,20 712,20 C 698,20 694,7 640,7 C 595,7 586,28 572,28 C 558,28 552,9 510,9 C 460,9 452,18 438,18 C 424,18 418,7 360,7 C 325,7 318,32 304,32 C 290,32 284,10 240,10 C 195,10 186,22 172,22 C 158,22 152,8 105,8 C 72,8 65,36 52,36 C 38,36 34,11 0,11 Z"/>
-            <!-- Нижние подтёки латекса -->
-            <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill" Height="22" Opacity="0.9"
-                  Fill="#040406" Stroke="#35FFFFFF" StrokeThickness="1"
-                  Data="M 0,22 L 1080,22 L 1080,12 C 1030,12 1018,4 1002,4 C 986,4 978,15 920,15 C 860,15 848,6 832,6 C 816,6 806,16 740,16 C 670,16 658,5 642,5 C 626,5 616,17 550,17 C 490,17 478,7 462,7 C 446,7 434,16 370,16 C 310,16 298,4 282,4 C 266,4 256,15 190,15 C 130,15 118,6 102,6 C 86,6 76,14 0,14 Z"/>
-            <!-- Стекающие капли-акценты с белой окантовкой -->
-            <Ellipse Width="7" Height="11" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="49,40,0,0" Fill="#060608" Stroke="#99FFFFFF" StrokeThickness="1.1"/>
-            <Ellipse Width="6" Height="9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,38,39,0" Fill="#060608" Stroke="#99FFFFFF" StrokeThickness="1.1"/>
-            <Ellipse Width="5" Height="8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="301,36,0,0" Fill="#060608" Stroke="#80FFFFFF" StrokeThickness="1"/>
+            <!-- Компактные верхние подтёки чёрного латекса вдоль рамки -->
+            <Path VerticalAlignment="Top" HorizontalAlignment="Stretch" Stretch="Fill" Height="14" Opacity="0.95"
+                  Fill="#040406" Stroke="#55FFFFFF" StrokeThickness="1"
+                  Data="M 0,0 L 1080,0 L 1080,4 C 1055,4 1050,13 1038,13 C 1026,13 1022,4 995,4 C 972,4 965,9 952,9 C 938,9 934,3 890,3 C 855,3 848,12 834,12 C 820,12 816,4 770,4 C 735,4 726,8 712,8 C 698,8 694,3 640,3 C 595,3 586,11 572,11 C 558,11 552,4 510,4 C 460,4 452,8 438,8 C 424,8 418,3 360,3 C 325,3 318,12 304,12 C 290,12 284,4 240,4 C 195,4 186,9 172,9 C 158,9 152,3 105,3 C 72,3 65,13 52,13 C 38,13 34,4 0,4 Z"/>
+            <!-- Компактные нижние подтёки латекса вдоль рамки -->
+            <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill" Height="10" Opacity="0.9"
+                  Fill="#040406" Stroke="#45FFFFFF" StrokeThickness="0.9"
+                  Data="M 0,10 L 1080,10 L 1080,5 C 1030,5 1018,2 1002,2 C 986,2 978,7 920,7 C 860,7 848,3 832,3 C 816,3 806,7 740,7 C 670,7 658,2 642,2 C 626,2 616,8 550,8 C 490,8 478,3 462,3 C 446,3 434,7 370,7 C 310,7 298,2 282,2 C 266,2 256,7 190,7 C 130,7 118,3 102,3 C 86,3 76,6 0,6 Z"/>
+            <!-- Мелкие капли-акценты у самых краёв -->
+            <Ellipse Width="5" Height="7" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="50,14,0,0" Fill="#060608" Stroke="#99FFFFFF" StrokeThickness="0.9"/>
+            <Ellipse Width="4" Height="6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,41,0" Fill="#060608" Stroke="#99FFFFFF" StrokeThickness="0.9"/>
         </Grid>
 
         <!-- SNOWFALL OVERLAY (Visible in New Year Theme) -->
