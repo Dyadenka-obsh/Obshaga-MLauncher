@@ -1,10 +1,10 @@
-# Aperture Science Minecraft Launcher (LauncherC v2.1.1b)
+# Aperture Science Minecraft Launcher (LauncherC v2.1.1 - PART II)
 
 [![.NET 10](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/Version-2.1.1b-38BDF8)](https://github.com/Dyadenka-obsh/Obshaga-MLauncher)
+[![Version](https://img.shields.io/badge/Version-2.1.1%20PART%20II-38BDF8)](https://github.com/Dyadenka-obsh/Obshaga-MLauncher)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%2B%20NeoForge-357A38?logo=minecraft)](https://neoforged.net/)
-[![Project](https://img.shields.io/badge/Project-OBSHAGA-FF9A00)](https://discord.gg/obshagaf)
+[![Project](https://img.shields.io/badge/Project-OBSHAGA-38BDF8)](https://discord.gg/obshagaf)
 
 **[🇷🇺 Русская версия](#-русская-версия) | [🇬🇧 English version](#-english-version)**
 
@@ -14,70 +14,43 @@
 
 Современный кастомный лаунчер Minecraft для проекта **OBSHAGA**, написанный на **C# (.NET 10 WPF)**.
 
-### 🚀 Что нового в версии 2.1.0
+### ✨ Что нового в 2.1.1 — PART II
 
-1. **Автоматическое обновление в один клик**:
-   - Встроенный клиент обновлений (`UpdateChecker` + `AppUpdaterService`) проверяет релизы на GitHub, скачивает `.zip`-архив обновления с отображением прогресса и Changelog в окне `UpdateDialog`, затем безопасно заменяет файлы и перезапускает лаунчер.
-2. **Полноценный установщик Windows (Inno Setup 6)**:
-   - Скрипт сборки `Installer/build_installer.ps1` формирует установщик `ApertureLauncher_Setup_v2.1.0.exe` (поддержка RU/EN/UK, ярлыки на Рабочем столе и в меню Пуск, деинсталлятор).
-   - Установка выполняется в `%LocalAppData%\Programs\ApertureLauncher` без требования прав администратора, что обеспечивает бесшовную работу автообновления.
-3. **Новогодняя тема с анимированным снегопадом (`NewYear`)**:
-   - Зимняя палитра с ледяными акцентами, золотыми деталями и лёгким снегопадом на фоне.
-   - Автоматически включается по умолчанию в праздничный период **с 1 декабря по 10 января** (при настройке `auto`), а также доступна для ручного переключения.
-4. **Официальный вход через аккаунт Microsoft (Лицензия)**:
-   - Интегрирован `CmlLib.Core.Auth.Microsoft` (`JELoginHandler`) с поддержкой OAuth2, тихим восстановлением сессии при запуске и передачей реального `AccessToken` в игру.
-   - Поддерживаются 3 режима входа: **Ely.by**, **Пиратский (оффлайн UUID v3)** и **Microsoft (Лицензия)**.
+1. **Тема оформления `Changed` (Dark Latex Lab)**:
+   - Глубокая угольно-чёрная палитра тёмного латекса (`#09090B`) с контрастными белыми акцентами.
+   - Компактные латексные подтёки вдоль границ окна, не перекрывающие интерфейс и текст.
+   - **Латексные кнопки**: все кнопки лаунчера (включая `ИГРАТЬ`) получили стекающие капли тёмного латекса.
+   - Уникальный ползунок ОЗУ `ChangedSliderStyle` в стиле тёмного латекса с белой маской.
+2. **Обновлённая тема `Modern 2.1 Blue` и выделенный баннер логотипа**:
+   - Перекраска с оранжевых тонов на технологичный синий неон (`#38BDF8` / `#0EA5E9`).
+   - Добавлено выделенное поле-баннер с фирменным логотипом `Assets/logo_m.png` в темах **Modern** и **Changed**.
+   - Динамическая стилизация ползунков: `ModernSliderStyle` автоматически подхватывает цвет активной темы (синий в Modern, ледяной циан в Новогодней).
+3. **Иконки для разных типов аккаунта**:
+   - **Ely.by**: логотип Aperture Science.
+   - **Пиратский (Офлайн UUID v3)**: пиксель-арт головы Стива.
+   - **Microsoft (Лицензия)**: 4-цветный логотип Microsoft.
+4. **Технические улучшения и установщик**:
+   - Подключение к серверу переведено на полноценный DNS-домен **`obshaga.my-craft.cc.`** без явного указания порта (через SRV).
+   - Фирменный тёмный дизайн установщика **Inno Setup 6** (`WizardStyle=modern dark`) с баннерами на базе `logo_m.png`.
+   - Встроенное автообновление в 1 клик (`UpdateChecker` + `AppUpdaterService` + `UpdateDialog`).
+   - Новогодняя тема с анимированным снегопадом (по умолчанию с 1 декабря по 10 января).
 
-### 🎨 Темы оформления
-- **Modern 2.0**: тёмный hi-tech дизайн с янтарными акцентами Aperture Amber (`#FF9A00`).
-- **Retro 1973**: ретро-терминал в стиле v1.2 с золотыми акцентами, моноширинным шрифтом `Consolas` и CRT-сканлайнами.
-- **New Year Edition ❄**: зимняя сапфирово-ледяная тема со снегопадом.
+### 🎨 Доступные темы оформления
+- **Modern 2.1 Blue**: тёмный hi-tech дизайн с синими акцентами и логотипом `logo_m.png`.
+- **Retro 1973**: ретро-терминал v1.2 с золотыми акцентами, шрифтом `Consolas` и CRT-сканлайнами.
+- **New Year Edition ❄**: зимняя тема с ледяными акцентами, золотыми деталями и снегопадом.
+- **Changed**: тёмный латекс, контрастный белый, латексные кнопки и подтёки.
 
 ### 🛠 Технический стек
 - **Язык / Платформа**: C# / .NET 10.0 (Windows Desktop WPF)
-- **Пакеты NuGet**:
-  - `CmlLib.Core` (`4.1.0`)
-  - `CmlLib.Core.Auth.Microsoft` (`3.5.2`)
-  - `DiscordRichPresence` (`1.2.1.24`)
+- **Пакеты NuGet**: `CmlLib.Core` (`4.1.0`), `CmlLib.Core.Auth.Microsoft` (`3.5.2`), `DiscordRichPresence` (`1.2.1.24`)
 - **Установщик**: Inno Setup 6 (`Installer/ApertureLauncher.iss`)
-
-### 📂 Структура проекта
-```text
-LauncherC/
-├── Assets/                         # Иконки и графика (icon.ico, logo_1973.png)
-├── Core/                           # Ядро и бизнес-логика
-│   ├── AppUpdaterService.cs        # Распаковка и self-update перезапуск
-│   ├── AuthService.cs              # Ely.by, оффлайн UUID v3 и Microsoft OAuth2
-│   ├── Config.cs                   # Глобальные константы (v2.1.0, MC 1.21.1, сервер)
-│   ├── DiscordRpcManager.cs        # Статус присутствия в Discord
-│   ├── JavaManager.cs              # Поиск и автозагрузка Java 21
-│   ├── LocalizationManager.cs      # Мультиязычность (ru, en, uk)
-│   ├── MinecraftLauncherService.cs # Установка NeoForge и запуск Minecraft
-│   ├── PackwizManager.cs           # Синхронизация сборки через Packwiz (SHA-256)
-│   ├── SettingsManager.cs          # Настройки settings.json и миграция
-│   ├── ThemeManager.cs             # Темы Modern, Retro, NewYear + авто-сезон
-│   └── UpdateChecker.cs            # Проверка релизов GitHub и скачивание .zip
-├── Installer/                      # Сборка установщика Windows
-│   ├── ApertureLauncher.iss        # Скрипт Inno Setup 6
-│   └── build_installer.ps1         # Автосборка .zip и Setup.exe
-├── UI/                             # Окна WPF
-│   ├── MainWindow.xaml (.cs)       # Главное окно, консоль, профиль, снегопад
-│   ├── SettingsWindow.xaml (.cs)   # Настройки (темы, путь игры, ОЗУ, JVM, моды)
-│   └── UpdateDialog.xaml (.cs)     # Окно автообновления с прогресс-баром
-├── lang/                           # Файлы локализации (ru.json, en.json, uk.json)
-├── changelog.txt                   # История изменений
-└── LauncherC.csproj                # Проект .NET 10 WPF
-```
 
 ### 🔨 Сборка и релиз
 ```powershell
-# Сборка проекта
 dotnet build -c Release
-
-# Сборка установщика Setup.exe и архива автообновления .zip
 powershell -ExecutionPolicy Bypass -File .\Installer\build_installer.ps1
 ```
-Готовые файлы появятся в папке `release/`.
 
 ---
 
@@ -85,42 +58,37 @@ powershell -ExecutionPolicy Bypass -File .\Installer\build_installer.ps1
 
 A modern custom Minecraft launcher for the **OBSHAGA** project, built with **C# (.NET 10 WPF)**.
 
-### 🚀 What's New in v2.1.0
+### ✨ What's New in 2.1.1 — PART II
 
-1. **One-Click Auto-Updater**:
-   - Built-in updater (`UpdateChecker` + `AppUpdaterService`) checks GitHub Releases, downloads the release `.zip` archive with live progress and changelog preview in `UpdateDialog`, safely replaces files, and restarts the launcher automatically.
-2. **Full Windows Installer (Inno Setup 6)**:
-   - `Installer/build_installer.ps1` builds `ApertureLauncher_Setup_v2.1.0.exe` with Desktop/Start Menu shortcuts, RU/EN/UK wizard, and uninstaller.
-   - Installs into `%LocalAppData%\Programs\ApertureLauncher` without admin rights, enabling seamless UAC-free auto-updates.
-3. **New Year Theme with Animated Snowfall (`NewYear`)**:
-   - Winter sapphire & ice palette with warm gold highlights and a lightweight animated snowfall overlay.
-   - Enabled automatically by default from **December 1 to January 10** (`auto` mode), and available for manual switching anytime.
-4. **Official Microsoft Account Sign-In**:
-   - Powered by `CmlLib.Core.Auth.Microsoft` (`JELoginHandler`) with OAuth2 login, silent session restore at startup, sign-out, and real Mojang `AccessToken` launch support.
-   - Supports 3 auth modes: **Ely.by**, **Offline / Pirate (UUID v3)**, and **Microsoft (Official)**.
-
-### 🎨 Themes
-- **Modern 2.0**: sleek dark hi-tech UI with Aperture Amber (`#FF9A00`) accents.
-- **Retro 1973**: vintage v1.2 terminal aesthetic with gold accents, `Consolas` font, and CRT scanlines.
-- **New Year Edition ❄**: festive winter palette with snowfall animation.
+1. **`Changed` Theme (Dark Latex Lab)**:
+   - Deep dark latex palette (`#09090B`) with crisp white contrast highlights.
+   - Compact edge latex drips that frame the window without obscuring text or controls.
+   - **Latex Buttons**: all launcher buttons (including `PLAY`) feature downward-dripping dark latex details.
+   - Custom `ChangedSliderStyle` RAM slider inspired by the dark latex mask aesthetic.
+2. **`Modern 2.1 Blue` Redesign & Dedicated Logo Banner**:
+   - Shifted accent palette from amber orange to high-tech Aperture Blue (`#38BDF8` / `#0EA5E9`).
+   - Added a dedicated logo banner displaying `Assets/logo_m.png` in both **Modern** and **Changed** themes.
+   - Dynamic slider styling: `ModernSliderStyle` automatically adapts to the active theme's accent color (blue in Modern, ice cyan in New Year).
+3. **Distinct Account Type Icons**:
+   - **Ely.by**: Aperture Science logo.
+   - **Offline / Pirate (UUID v3)**: pixel-art Steve head.
+   - **Microsoft (Official)**: 4-color Microsoft logo.
+4. **Technical Improvements & Installer**:
+   - Server auto-connect switched to full DNS domain **`obshaga.my-craft.cc.`** without explicit port (SRV resolution).
+   - Dark-themed **Inno Setup 6** installer (`WizardStyle=modern dark`) with auto-generated `logo_m.png` banners.
+   - Built-in One-Click Auto-Updater (`UpdateChecker` + `AppUpdaterService` + `UpdateDialog`).
+   - New Year theme with animated snowfall (enabled by default from December 1 to January 10).
 
 ### 🛠 Tech Stack
 - **Language / Framework**: C# / .NET 10.0 (Windows Desktop WPF)
-- **NuGet Packages**:
-  - `CmlLib.Core` (`4.1.0`)
-  - `CmlLib.Core.Auth.Microsoft` (`3.5.2`)
-  - `DiscordRichPresence` (`1.2.1.24`)
+- **NuGet Packages**: `CmlLib.Core` (`4.1.0`), `CmlLib.Core.Auth.Microsoft` (`3.5.2`), `DiscordRichPresence` (`1.2.1.24`)
 - **Installer**: Inno Setup 6 (`Installer/ApertureLauncher.iss`)
 
 ### 🔨 Build & Package
 ```powershell
-# Build Release
 dotnet build -c Release
-
-# Build Setup.exe installer and auto-update .zip archive
 powershell -ExecutionPolicy Bypass -File .\Installer\build_installer.ps1
 ```
-Output artifacts are placed in `release/`.
 
 ---
 
