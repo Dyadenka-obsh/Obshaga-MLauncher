@@ -1,0 +1,137 @@
+<Window x:Class="LauncherC.UI.UpdateDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Aperture Launcher Update"
+        Height="470" Width="520"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource BrushWindowBg}"
+        Foreground="{DynamicResource BrushTextPrimary}"
+        FontFamily="{DynamicResource FontFamilyMain}"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        BorderBrush="{DynamicResource BrushWindowBorder}"
+        BorderThickness="2"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+    <Window.Resources>
+        <Style x:Key="DialogBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource BrushBtnNormalBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBtnNormalBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="{DynamicResource FontFamilyMain}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource CornerRadiusButton}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BrushBtnNormalHover}"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AccentDialogBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource BrushAccent}"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="18,9"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" Value="{DynamicResource FontFamilyMain}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource CornerRadiusButton}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BrushAccentHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BrushAccentPressed}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock x:Name="TxtTitle" Text="ДОСТУПНО ОБНОВЛЕНИЕ" FontSize="17" FontWeight="Bold"
+                           Foreground="{DynamicResource BrushTextAccent}"/>
+                <TextBlock x:Name="TxtVersionInfo" Text="v2.1.0 (текущая: v2.0.2)" FontSize="12"
+                           Foreground="{DynamicResource BrushTextSecondary}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <Button Content="✕" Width="28" Height="28" HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Style="{StaticResource DialogBtn}" Padding="0" Click="BtnClose_Click" x:Name="BtnClose"/>
+        </Grid>
+
+        <TextBlock x:Name="TxtChangelogLabel" Grid.Row="1" Text="Список изменений:" FontSize="12" FontWeight="SemiBold"
+                   Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,6"/>
+
+        <!-- Release Notes -->
+        <Border Grid.Row="2" Background="{DynamicResource BrushConsoleBg}"
+                BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
+                CornerRadius="{DynamicResource CornerRadiusCard}" Padding="10" Margin="0,0,0,14">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <TextBlock x:Name="TxtReleaseNotes" TextWrapping="Wrap" FontSize="12" LineHeight="18"
+                           Foreground="{DynamicResource BrushTextPrimary}" FontFamily="{DynamicResource FontFamilyMono}"/>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Прогресс загрузки -->
+        <StackPanel Grid.Row="3" x:Name="PanelProgress" Visibility="Collapsed" Margin="0,0,0,14">
+            <TextBlock x:Name="TxtProgressStatus" Text="Подготовка к загрузке..." FontSize="12"
+                       Foreground="{DynamicResource BrushTextAccent}" Margin="0,0,0,6"/>
+            <ProgressBar x:Name="ProgressDownload" Height="10" Minimum="0" Maximum="100" Value="0"
+                         Background="{DynamicResource BrushConsoleBg}" Foreground="{DynamicResource BrushAccent}"
+                         BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"/>
+        </StackPanel>
+
+        <!-- Кнопки управления -->
+        <Grid Grid.Row="4">
+            <Button x:Name="BtnManualDownload" Content="Скачать вручную" HorizontalAlignment="Left"
+                    Style="{StaticResource DialogBtn}" Click="BtnManualDownload_Click"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BtnLater" Content="Позже" Margin="0,0,10,0"
+                        Style="{StaticResource DialogBtn}" Click="BtnLater_Click"/>
+                <Button x:Name="BtnInstallUpdate" Content="Установить обновление"
+                        Style="{StaticResource AccentDialogBtn}" Click="BtnInstallUpdate_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

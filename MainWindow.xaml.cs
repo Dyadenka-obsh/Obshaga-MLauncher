@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
@@ -10,6 +11,8 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+using System.Windows.Threading;
 using LauncherC.Core;
 using LauncherC.UI;
 
@@ -31,6 +34,21 @@ namespace LauncherC
         private string? _launcherChangelog;
         private string _currentTab = "pack";
         private bool _isGameRunning = false;
+        private PlayerProfile? _microsoftProfile;
+
+        private sealed class Snowflake
+        {
+            public Ellipse Shape { get; init; } = null!;
+            public double X { get; set; }
+            public double Y { get; set; }
+            public double SpeedY { get; set; }
+            public double Phase { get; set; }
+            public double DriftAmp { get; set; }
+        }
+
+        private DispatcherTimer? _snowTimer;
+        private readonly List<Snowflake> _snowflakes = new();
+        private readonly Random _rng = new();
 
         public MainWindow()
         {
@@ -46,7 +64,7 @@ namespace LauncherC
             // 3. Подписка на смену темы
             ThemeManager.ThemeChanged += OnThemeChanged;
 
-            // 4. Применение сохранённой темы и начальных значений UI
+            // 4. Применение сохранённой темы (при "auto" с 1.12 по 10.01 включается новогодняя)
             var currentTheme = ThemeManager.Parse(_settings.Theme);
             ThemeManager.ApplyTheme(currentTheme);
 
@@ -54,19 +72,23 @@ namespace LauncherC
             UpdateThemeDisplay(currentTheme);
             InitUserProfile();
 
-            // 5. Инициализация Discord RPC в неблокирующем фоновом потоке
+            // 5. Инициализация Discord RPC и тихое восстановление Microsoft-сессии
             Task.Run(() => DiscordRpcManager.Instance.Initialize());
+            if (AuthService.ResolveAuthMode(_settings) == AuthMode.Microsoft)
+            {
+                _ = RestoreMicrosoftSessionAsync();
+            }
 
-            // 6. Фоновая проверка обновлений с GitHub (версия 2.0.0)
+            // 6. Фоновая проверка обновлений с GitHub
             Task.Run(CheckForUpdatesAsync);
 
             // 7. Загрузка новостей и чейнджлогов
             Task.Run(LoadChangelogsAsync);
 
-            Log("[SYS] Система Aperture Science LauncherC инициализирована.");
-            Log($"[SYS] Версия клиента: v{Config.CurrentVersion} (Build 2.0.0) | Платформа: .NET 10 WPF");
-            Log($"[SYS] Текущая тема оформления: {(currentTheme == AppTheme.Retro ? "Ретро 1973 (v1.2)" : "Современная 2.0")}");
-            Log($"[SYS] Активная папка игры: {SettingsManager.GetActiveMinecraftPath(_settings)}");
+            Log(_loc["log_sys_init"]);
+            Log(_loc.Get("log_sys_version", Config.CurrentVersion, Config.CurrentVersion, ".NET 10 WPF"));
+            Log(_loc.Get("log_sys_theme", GetThemeLocalizedName(currentTheme)));
+            Log(_loc.Get("log_sys_game_dir", SettingsManager.GetActiveMinecraftPath(_settings)));
         }
 
         #region Перетаскивание и управление окном
@@ -123,7 +145,17 @@ namespace LauncherC
 
         #endregion
 
-        #region Управление темами (Modern / Retro 1973)
+        #region Управление темами (Modern / Retro 1973 / New Year)
+
+        private string GetThemeLocalizedName(AppTheme theme)
+        {
+            return theme switch
+            {
+                AppTheme.Retro => _loc["theme_opt_retro"],
+                AppTheme.NewYear => _loc["theme_opt_newyear"],
+                _ => _loc["theme_opt_modern"]
+            };
+        }
 
         private void BtnThemeToggle_Click(object sender, RoutedEventArgs e)
         {
@@ -132,7 +164,7 @@ namespace LauncherC
             SettingsManager.SaveSettings(_settings);
 
             UpdateThemeDisplay(nextTheme);
-            Log($"[THEME] Тема оформления переключена на: {(nextTheme == AppTheme.Retro ? "Ретро 1973 (v1.2)" : "Современная 2.0")}");
+            Log(_loc.Get("log_theme_switched", GetThemeLocalizedName(nextTheme)));
         }
 
         private void OnThemeChanged(AppTheme newTheme)
@@ -147,13 +179,100 @@ namespace LauncherC
                 BtnThemeToggle.Content = _loc["theme_btn_retro"];
                 TxtThemeBadge.Text = "TERMINAL 1973 (v1.2)";
             }
+            else if (theme == AppTheme.NewYear)
+            {
+                BtnThemeToggle.Content = _loc["theme_btn_newyear"];
+                TxtThemeBadge.Text = "❄ NEW YEAR EDITION";
+            }
             else
             {
                 BtnThemeToggle.Content = _loc["theme_btn_modern"];
                 TxtThemeBadge.Text = "MODERN 2.0";
             }
 
+            UpdateSnowfall(theme == AppTheme.NewYear);
             UpdateNewsDisplay();
+        }
+
+        private void UpdateSnowfall(bool enable)
+        {
+            if (!enable)
+            {
+                _snowTimer?.Stop();
+                SnowfallCanvas.Visibility = Visibility.Collapsed;
+                SnowfallCanvas.Children.Clear();
+                _snowflakes.Clear();
+                return;
+            }
+
+            SnowfallCanvas.Visibility = Visibility.Visible;
+            if (_snowflakes.Count == 0)
+            {
+                double w = Width > 0 ? Width : 1080;
+                double h = Height > 0 ? Height : 720;
+
+                for (int i = 0; i < 45; i++)
+                {
+                    double size = _rng.NextDouble() * 3.5 + 2.0;
+                    var ellipse = new Ellipse
+                    {
+                        Width = size,
+                        Height = size,
+                        Fill = Brushes.White,
+                        Opacity = _rng.NextDouble() * 0.45 + 0.25
+                    };
+
+                    var flake = new Snowflake
+                    {
+                        Shape = ellipse,
+                        X = _rng.NextDouble() * w,
+                        Y = _rng.NextDouble() * h,
+                        SpeedY = _rng.NextDouble() * 1.3 + 0.6,
+                        Phase = _rng.NextDouble() * Math.PI * 2,
+                        DriftAmp = _rng.NextDouble() * 0.6 + 0.2
+                    };
+
+                    Canvas.SetLeft(ellipse, flake.X);
+                    Canvas.SetTop(ellipse, flake.Y);
+                    SnowfallCanvas.Children.Add(ellipse);
+                    _snowflakes.Add(flake);
+                }
+            }
+
+            if (_snowTimer == null)
+            {
+                _snowTimer = new DispatcherTimer(DispatcherPriority.Render)
+                {
+                    Interval = TimeSpan.FromMilliseconds(33)
+                };
+                _snowTimer.Tick += SnowTimer_Tick;
+            }
+
+            _snowTimer.Start();
+        }
+
+        private void SnowTimer_Tick(object? sender, EventArgs e)
+        {
+            double w = ActualWidth > 0 ? ActualWidth : 1080;
+            double h = ActualHeight > 0 ? ActualHeight : 720;
+
+            foreach (var f in _snowflakes)
+            {
+                f.Y += f.SpeedY;
+                f.Phase += 0.04;
+                f.X += Math.Sin(f.Phase) * f.DriftAmp;
+
+                if (f.Y > h + 5)
+                {
+                    f.Y = -6;
+                    f.X = _rng.NextDouble() * w;
+                }
+                if (f.X < -10) f.X = w + 5;
+                if (f.X > w + 10) f.X = -5;
+
+                Canvas.SetLeft(f.Shape, f.X);
+                Canvas.SetTop(f.Shape, f.Y);
+            }
         }
 
         #endregion
@@ -194,6 +313,7 @@ namespace LauncherC
             string next = _loc.ToggleNextLanguage();
             _settings.Language = next;
             SettingsManager.SaveSettings(_settings);
+            Log(_loc.Get("log_lang_switched", next.ToUpperInvariant()));
         }
 
         #endregion
@@ -236,25 +356,117 @@ namespace LauncherC
 
         private void BtnAuthToggle_Click(object sender, RoutedEventArgs e)
         {
-            _settings.IsPirate = !_settings.IsPirate;
+            var current = AuthService.ResolveAuthMode(_settings);
+            var next = current switch
+            {
+                AuthMode.ElyBy => AuthMode.Pirate,
+                AuthMode.Pirate => AuthMode.Microsoft,
+                _ => AuthMode.ElyBy
+            };
+
+            _settings.AuthMode = next switch
+            {
+                AuthMode.Microsoft => "microsoft",
+                AuthMode.Pirate => "pirate",
+                _ => "elyby"
+            };
+            _settings.IsPirate = (next == AuthMode.Pirate);
             SettingsManager.SaveSettings(_settings);
+
+            if (next == AuthMode.Microsoft && _microsoftProfile == null)
+            {
+                _ = RestoreMicrosoftSessionAsync();
+            }
+
             UpdateAuthModeDisplay();
             UpdateAvatarPreview();
         }
 
+        private async Task RestoreMicrosoftSessionAsync()
+        {
+            var profile = await AuthService.TrySilentMicrosoftLoginAsync();
+            if (profile != null)
+            {
+                _microsoftProfile = profile;
+                Dispatcher.Invoke(() =>
+                {
+                    if (AuthService.ResolveAuthMode(_settings) == AuthMode.Microsoft)
+                    {
+                        TxtNickname.Text = profile.Nickname;
+                        UpdateAuthModeDisplay();
+                        UpdateAvatarPreview();
+                        Log(_loc.Get("log_ms_restored", profile.Nickname));
+                    }
+                });
+            }
+        }
+
+        private async void BtnMsLogin_Click(object sender, RoutedEventArgs e)
+        {
+            if (_microsoftProfile != null)
+            {
+                await AuthService.LogoutMicrosoftAsync();
+                _microsoftProfile = null;
+                TxtNickname.IsReadOnly = false;
+                TxtNickname.Text = !string.IsNullOrWhiteSpace(_settings.LastNickname) ? _settings.LastNickname : "Dyadenka";
+                UpdateAuthModeDisplay();
+                UpdateAvatarPreview();
+                Log(_loc["log_ms_logout"]);
+                return;
+            }
+
+            BtnMsLogin.IsEnabled = false;
+            try
+            {
+                Log(_loc["log_ms_login_start"]);
+                _microsoftProfile = await AuthService.LoginWithMicrosoftAsync();
+                TxtNickname.Text = _microsoftProfile.Nickname;
+                UpdateAuthModeDisplay();
+                UpdateAvatarPreview();
+                Log(_loc.Get("log_ms_authorized", _microsoftProfile.Nickname, _microsoftProfile.Uuid));
+            }
+            catch (Exception ex)
+            {
+                Log($"[MS AUTH ERROR] {ex.Message}");
+                MessageBox.Show(this, _loc.Get("err_ms_auth", ex.Message), _loc["title_warning"], MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                BtnMsLogin.IsEnabled = true;
+            }
+        }
+
         private void UpdateAuthModeDisplay()
         {
-            if (_settings.IsPirate)
+            var mode = AuthService.ResolveAuthMode(_settings);
+            if (mode == AuthMode.Pirate)
             {
                 TxtAuthIcon.Text = "⚪";
                 TxtAuthMode.Text = _loc["auth_pirate"];
                 TxtAuthMode.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+                BtnMsLogin.Visibility = Visibility.Collapsed;
+                TxtNickname.IsReadOnly = false;
+            }
+            else if (mode == AuthMode.Microsoft)
+            {
+                TxtAuthIcon.Text = "🟦";
+                TxtAuthMode.Text = _loc["auth_microsoft"];
+                TxtAuthMode.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextAccent");
+                BtnMsLogin.Visibility = Visibility.Visible;
+                BtnMsLogin.Content = _microsoftProfile != null ? _loc["ms_btn_logout"] : _loc["ms_btn_login"];
+                TxtNickname.IsReadOnly = _microsoftProfile != null;
+                if (_microsoftProfile != null)
+                {
+                    TxtNickname.Text = _microsoftProfile.Nickname;
+                }
             }
             else
             {
                 TxtAuthIcon.Text = "🔶";
                 TxtAuthMode.Text = _loc["auth_ely"];
                 TxtAuthMode.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextAccent");
+                BtnMsLogin.Visibility = Visibility.Collapsed;
+                TxtNickname.IsReadOnly = false;
             }
         }
 
@@ -265,7 +477,7 @@ namespace LauncherC
 
             try
             {
-                string avatarUrl = AuthService.GetAvatarUrl(nick, _settings.IsPirate);
+                string avatarUrl = AuthService.GetAvatarUrl(nick, AuthService.ResolveAuthMode(_settings));
                 var bitmap = new BitmapImage();
                 bitmap.BeginInit();
                 bitmap.UriSource = new Uri(avatarUrl, UriKind.Absolute);
@@ -366,7 +578,7 @@ namespace LauncherC
             settingsWin.SettingsUpdated += () =>
             {
                 TxtRamHint.Text = $"{_settings.RamMb} MB";
-                Log($"[SETTINGS] Настройки обновлены. Папка игры: {SettingsManager.GetActiveMinecraftPath(_settings)}");
+                Log(_loc.Get("log_settings_updated", SettingsManager.GetActiveMinecraftPath(_settings)));
             };
             settingsWin.ShowDialog();
         }
@@ -406,7 +618,7 @@ namespace LauncherC
 
         #endregion
 
-        #region Проверка обновлений (2.0.0)
+        #region Проверка обновлений (2.1.0 Auto-Update)
 
         private async Task CheckForUpdatesAsync()
         {
@@ -415,15 +627,8 @@ namespace LauncherC
             {
                 Dispatcher.Invoke(() =>
                 {
-                    string msg = $"Доступна новая версия Aperture Launcher: {result.LatestVersion}!\n" +
-                                 $"Текущая версия: v{Config.CurrentVersion}\n\n" +
-                                 $"Открыть страницу загрузки обновления?";
-
-                    var ans = MessageBox.Show(this, msg, "Доступно обновление", MessageBoxButton.YesNo, MessageBoxImage.Information);
-                    if (ans == MessageBoxResult.Yes)
-                    {
-                        Process.Start(new ProcessStartInfo(result.ReleaseUrl) { UseShellExecute = true });
-                    }
+                    var dialog = new UpdateDialog(result) { Owner = this };
+                    dialog.ShowDialog();
                 });
             }
         }
@@ -436,21 +641,50 @@ namespace LauncherC
         {
             if (_isGameRunning)
             {
-                MessageBox.Show(this, _loc["msg_game_running"], "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, _loc["msg_game_running"], _loc["title_warning"], MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            SaveCurrentNickname();
+            var authMode = AuthService.ResolveAuthMode(_settings);
+            if (authMode == AuthMode.Microsoft)
+            {
+                if (_microsoftProfile == null)
+                {
+                    try
+                    {
+                        Log(_loc["log_ms_login_start"]);
+                        _microsoftProfile = await AuthService.LoginWithMicrosoftAsync();
+                        TxtNickname.Text = _microsoftProfile.Nickname;
+                        UpdateAuthModeDisplay();
+                        UpdateAvatarPreview();
+                        Log(_loc.Get("log_ms_authorized", _microsoftProfile.Nickname, _microsoftProfile.Uuid));
+                    }
+                    catch (Exception ex)
+                    {
+                        Log($"[MS AUTH ERROR] {ex.Message}");
+                        MessageBox.Show(this, _loc.Get("err_ms_auth", ex.Message), _loc["title_warning"], MessageBoxButton.OK, MessageBoxImage.Error);
+                        return;
+                    }
+                }
+            }
+            else
+            {
+                SaveCurrentNickname();
+            }
+
             string rawNick = TxtNickname.Text.Trim();
 
-            try
+            if (authMode != AuthMode.Microsoft)
             {
-                AuthService.ValidateNickname(rawNick);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, ex.Message, "Ошибка ввода", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
+                try
+                {
+                    AuthService.ValidateNickname(rawNick);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, ex.Message, _loc["title_input_error"], MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
             }
 
             BtnPlay.IsEnabled = false;
@@ -467,27 +701,33 @@ namespace LauncherC
         {
             try
             {
-                Log("[SYS] Инициализация протокола запуска...");
+                Log(_loc["log_sys_launch_init"]);
 
                 // 1. Определение активной директории Minecraft
                 string mcDir = SettingsManager.GetActiveMinecraftPath(_settings);
-                Log($"[GAME] Активная папка игры: {mcDir}");
+                Log(_loc.Get("log_game_dir", mcDir));
 
                 // 2. Аутентификация игрока
                 PlayerProfile profile;
-                if (_settings.IsPirate)
+                var authMode = AuthService.ResolveAuthMode(_settings);
+                if (authMode == AuthMode.Microsoft && _microsoftProfile != null)
                 {
-                    Log($"[AUTH] Режим: Пиратский. Ник: {nickname}");
+                    profile = _microsoftProfile;
+                    Log(_loc.Get("log_ms_authorized", profile.Nickname, profile.Uuid));
+                }
+                else if (authMode == AuthMode.Pirate)
+                {
+                    Log(_loc.Get("log_auth_pirate", nickname));
                     profile = AuthService.GetOfflineProfile(nickname);
-                    Log($"[AUTH] Сгенерирован детерминированный UUID: {profile.Uuid}");
+                    Log(_loc.Get("log_auth_uuid", profile.Uuid));
                 }
                 else
                 {
-                    Log($"[ELY] Запрос профиля '{nickname}' из ely.by Skinsystem API...");
+                    Log(_loc.Get("log_ely_request", nickname));
                     try
                     {
                         profile = await AuthService.GetElyProfileAsync(nickname);
-                        Log($"[ELY] Игрок авторизован. UUID: {profile.Uuid}");
+                        Log(_loc.Get("log_ely_authorized", profile.Uuid));
                     }
                     catch (Exception ex)
                     {
@@ -497,8 +737,8 @@ namespace LauncherC
                         Dispatcher.Invoke(() =>
                         {
                             var res = MessageBox.Show(this,
-                                $"Не удалось подключиться к ely.by для профиля '{nickname}':\n{ex.Message}\n\nЗапустить игру в пиратском режиме?",
-                                "ely.by недоступен",
+                                _loc.Get("msg_ely_fallback_prompt", nickname, ex.Message),
+                                _loc["title_ely_unavailable"],
                                 MessageBoxButton.YesNo,
                                 MessageBoxImage.Question);
                             switchToPirate = (res == MessageBoxResult.Yes);
@@ -507,22 +747,23 @@ namespace LauncherC
                         if (switchToPirate)
                         {
                             _settings.IsPirate = true;
+                            _settings.AuthMode = "pirate";
                             SettingsManager.SaveSettings(_settings);
                             Dispatcher.Invoke(UpdateAuthModeDisplay);
 
                             profile = AuthService.GetOfflineProfile(nickname);
-                            Log($"[AUTH] Переключено в оффлайн-режим. UUID: {profile.Uuid}");
+                            Log(_loc.Get("log_auth_fallback_offline", profile.Uuid));
                         }
                         else
                         {
-                            throw new OperationCanceledException("Запуск отменен пользователем.");
+                            throw new OperationCanceledException(_loc["msg_launch_cancelled"]);
                         }
                     }
                 }
 
                 // 3. Проверка и подготовка Java 21
                 SetStatus(_loc["status_downloading_java"], Color.FromRgb(255, 154, 0));
-                Log("[JVM] Проверка доступности Java 21...");
+                Log(_loc["log_jvm_checking"]);
 
                 var javaProgress = new Progress<double>(p =>
                 {
@@ -544,11 +785,11 @@ namespace LauncherC
 
                 // 4. Синхронизация модпака через packwiz
                 SetStatus(_loc["status_syncing"], Color.FromRgb(255, 154, 0));
-                Log("[PACKWIZ] Синхронизация сборки модов...");
+                Log(_loc["log_packwiz_syncing"]);
 
                 if (_settings.ForceUpdate)
                 {
-                    Log("[PACKWIZ] Обнаружен флаг принудительного обновления. Очистка папки mods...");
+                    Log(_loc["log_packwiz_force_clean"]);
                     PackwizManager.ClearModsDirectory(mcDir);
                     _settings.ForceUpdate = false;
                     SettingsManager.SaveSettings(_settings);
@@ -565,18 +806,18 @@ namespace LauncherC
                 );
 
                 // 6. Запуск игрового клиента
-                Log($"[GAME] Передача управления Minecraft ({versionId})...");
+                Log(_loc.Get("log_game_transfer", versionId));
                 DiscordRpcManager.Instance.UpdateStatus("В игре на OBSHAGA", $"Ник: {nickname}");
 
                 int ram = _settings.RamMb > 0 ? _settings.RamMb : 4096;
-                Log($"[GAME] Выделение памяти: {ram} МБ");
+                Log(_loc.Get("log_game_ram", ram));
 
                 _isGameRunning = true;
                 SetStatus(_loc["status_playing"], Color.FromRgb(0, 162, 255));
 
                 Dispatcher.Invoke(() =>
                 {
-                    BtnPlay.Content = "В ИГРЕ";
+                    BtnPlay.Content = _loc["btn_in_game"];
                     BtnPlay.IsEnabled = false;
                     LaunchProgressBar.Visibility = Visibility.Collapsed;
                 });
@@ -598,22 +839,22 @@ namespace LauncherC
                             BtnPlay.Content = _loc["play"];
                             SetStatus(_loc["status_ready"], Color.FromRgb(34, 197, 94));
                         });
-                        DiscordRpcManager.Instance.UpdateStatus("В лаунчере", "Aperture Science Development Center");
+                        DiscordRpcManager.Instance.UpdateStatus(_loc["status_in_launcher"], "Aperture Science Development Center");
                     }
                 );
 
-                Log("[SYS] Протокол запуска успешно завершен. Игра выполняется.");
+                Log(_loc["log_sys_launch_success"]);
             }
             catch (OperationCanceledException)
             {
-                Log("[SYS] Запуск отменен.");
+                Log(_loc["log_sys_launch_cancelled"]);
             }
             catch (Exception ex)
             {
-                Log($"[ERROR] Ошибка запуска: {ex.Message}");
+                Log(_loc.Get("log_error_launch", ex.Message));
                 Dispatcher.Invoke(() =>
                 {
-                    MessageBox.Show(this, $"Ошибка запуска Minecraft:\n{ex.Message}", "Ошибка запуска", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(this, $"{_loc["error_launch_prefix"]}\n{ex.Message}", _loc["error_launch_title"], MessageBoxButton.OK, MessageBoxImage.Error);
                 });
             }
             finally

@@ -144,7 +144,7 @@
                             </Border>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                            <TextBlock Text="Minecraft 1.21.1 NeoForge • C# v2.0.0 • " FontSize="11" Foreground="{DynamicResource BrushTextSecondary}"/>
+                            <TextBlock Text="Minecraft 1.21.1 NeoForge • C# v2.1.0 • " FontSize="11" Foreground="{DynamicResource BrushTextSecondary}"/>
                             <TextBlock x:Name="TxtThemeBadge" Text="MODERN 2.0" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextAccent}"/>
                         </StackPanel>
                     </StackPanel>
@@ -298,15 +298,21 @@
                                          Padding="8,5" VerticalContentAlignment="Center" 
                                          LostFocus="TxtNickname_LostFocus" KeyDown="TxtNickname_KeyDown"/>
 
-                                <!-- Auth Mode Toggle Pill Button -->
-                                <Button x:Name="BtnAuthToggle" Margin="0,6,0,0" Padding="8,4" 
-                                        HorizontalAlignment="Left" Style="{StaticResource ModernBtn}" 
-                                        Click="BtnAuthToggle_Click">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock x:Name="TxtAuthIcon" Text="🔶" Margin="0,0,4,0"/>
-                                        <TextBlock x:Name="TxtAuthMode" Text="Сотрудник Aperture (ely.by)" FontSize="11" Foreground="{DynamicResource BrushTextAccent}" FontWeight="SemiBold"/>
-                                    </StackPanel>
-                                </Button>
+                                <!-- Auth Mode Toggle & Microsoft Login Row -->
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Button x:Name="BtnAuthToggle" Padding="8,4" 
+                                            HorizontalAlignment="Left" Style="{StaticResource ModernBtn}" 
+                                            Click="BtnAuthToggle_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock x:Name="TxtAuthIcon" Text="🔶" Margin="0,0,4,0"/>
+                                            <TextBlock x:Name="TxtAuthMode" Text="Сотрудник Aperture (ely.by)" FontSize="11" Foreground="{DynamicResource BrushTextAccent}" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button x:Name="BtnMsLogin" Content="Войти" Margin="6,0,0,0" Padding="8,4"
+                                            Style="{StaticResource ModernBtn}" FontSize="11"
+                                            Visibility="Collapsed" Click="BtnMsLogin_Click"/>
+                                </StackPanel>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -370,6 +376,12 @@
                 </Grid>
             </Grid>
         </Grid>
+
+        <!-- SNOWFALL OVERLAY (Visible in New Year Theme) -->
+        <Canvas x:Name="SnowfallCanvas"
+                Visibility="Collapsed"
+                IsHitTestVisible="False"
+                ClipToBounds="True"/>
 
         <!-- CRT SCANLINES OVERLAY (Visible in Retro Theme) -->
         <Rectangle Fill="{StaticResource ScanlinesBrush}" 

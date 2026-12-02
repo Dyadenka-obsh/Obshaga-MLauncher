@@ -5,27 +5,38 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using CmlLib.Core.Auth;
+using CmlLib.Core.Auth.Microsoft;
 
 namespace LauncherC.Core
 {
+    public enum AuthMode
+    {
+        ElyBy,
+        Pirate,
+        Microsoft
+    }
+
     /// <summary>
-    /// Данные профиля игрока Minecraft (ely.by или оффлайн/пиратский).
+    /// Данные профиля игрока Minecraft (ely.by, оффлайн/пиратский или официальный Microsoft).
     /// </summary>
     public class PlayerProfile
     {
         public string Nickname { get; set; } = "Player";
         public string Uuid { get; set; } = "";
         public string SkinUrl { get; set; } = "";
+        public string AccessToken { get; set; } = "mock_token";
         public bool IsOffline { get; set; } = false;
+        public AuthMode Mode { get; set; } = AuthMode.ElyBy;
     }
 
     /// <summary>
     /// Сервис аутентификации и профилей.
-    /// Переписано с launcher/auth_ely.py.
-    /// Реализует:
+    /// Поддерживает:
     /// 1. Валидацию никнейма по стандартам Minecraft (3-16 символов).
     /// 2. Детерминированную генерацию стандартного Mojang UUID v3 для оффлайн-режима.
-    /// 3. Работу с официальным REST API ely.by Skin System (https://docs.ely.by/en/skins-system.html).
+    /// 3. Работу с официальным REST API ely.by Skin System.
+    /// 4. Официальную авторизацию через аккаунт Microsoft (OAuth2 / Xbox Live / Mojang).
     /// </summary>
     public static class AuthService
     {
@@ -35,9 +46,82 @@ namespace LauncherC.Core
             Timeout = TimeSpan.FromSeconds(10)
         };
 
+        private static JELoginHandler? _msLoginHandler;
+
         static AuthService()
         {
-            HttpClient.DefaultRequestHeaders.UserAgent.ParseAdd("ApertureLauncher/2.0.0");
+            HttpClient.DefaultRequestHeaders.UserAgent.ParseAdd($"ApertureLauncher/{Config.CurrentVersion}");
+        }
+
+        private static JELoginHandler GetMicrosoftLoginHandler()
+        {
+            _msLoginHandler ??= JELoginHandlerBuilder.BuildDefault();
+            return _msLoginHandler;
+        }
+
+        /// <summary>
+        /// Выполняет интерактивный вход через аккаунт Microsoft.
+        /// </summary>
+        public static async Task<PlayerProfile> LoginWithMicrosoftAsync()
+        {
+            var handler = GetMicrosoftLoginHandler();
+            MSession session = await handler.Authenticate();
+
+            return new PlayerProfile
+            {
+                Nickname = session.Username ?? "Player",
+                Uuid = session.UUID ?? Guid.NewGuid().ToString("N"),
+                AccessToken = session.AccessToken ?? "",
+                SkinUrl = "",
+                IsOffline = false,
+                Mode = AuthMode.Microsoft
+            };
+        }
+
+        /// <summary>
+        /// Пытается восстановить сохранённую сессию Microsoft без показа окна входа.
+        /// Возвращает null, если пользователь не авторизован или токен истёк.
+        /// </summary>
+        public static async Task<PlayerProfile?> TrySilentMicrosoftLoginAsync()
+        {
+            try
+            {
+                var handler = GetMicrosoftLoginHandler();
+                MSession session = await handler.AuthenticateSilently();
+
+                if (session == null || string.IsNullOrWhiteSpace(session.Username) || string.IsNullOrWhiteSpace(session.AccessToken))
+                    return null;
+
+                return new PlayerProfile
+                {
+                    Nickname = session.Username,
+                    Uuid = session.UUID ?? Guid.NewGuid().ToString("N"),
+                    AccessToken = session.AccessToken,
+                    SkinUrl = "",
+                    IsOffline = false,
+                    Mode = AuthMode.Microsoft
+                };
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Выходит из сохранённого аккаунта Microsoft и очищает кеш токенов.
+        /// </summary>
+        public static async Task LogoutMicrosoftAsync()
+        {
+            try
+            {
+                var handler = GetMicrosoftLoginHandler();
+                await handler.Signout();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[MS LOGOUT ERROR] {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -61,22 +145,17 @@ namespace LauncherC.Core
 
         /// <summary>
         /// Генерирует детерминированный UUID v3 для оффлайн/пиратского игрока.
-        /// Полностью совпадает с реализацией UUID.nameUUIDFromBytes в Java (Minecraft standard).
         /// </summary>
         public static PlayerProfile GetOfflineProfile(string nickname)
         {
             string validNick = ValidateNickname(nickname);
 
-            // Mojang использует MD5("OfflinePlayer:" + nickname) с версией 3 и RFC 4122 вариантом
             byte[] bytes = Encoding.UTF8.GetBytes("OfflinePlayer:" + validNick);
             byte[] hash = MD5.HashData(bytes);
 
-            // Устанавливаем версию 3
             hash[6] = (byte)((hash[6] & 0x0f) | 0x30);
-            // Устанавливаем RFC 4122 variant
             hash[8] = (byte)((hash[8] & 0x3f) | 0x80);
 
-            // Конвертируем в UUID строку без дефисов
             var guid = new Guid(hash);
             string uuidStr = guid.ToString("N");
 
@@ -85,14 +164,14 @@ namespace LauncherC.Core
                 Nickname = validNick,
                 Uuid = uuidStr,
                 SkinUrl = "",
-                IsOffline = true
+                AccessToken = "mock_token",
+                IsOffline = true,
+                Mode = AuthMode.Pirate
             };
         }
 
         /// <summary>
         /// Запрашивает профиль игрока из ely.by Skinsystem API.
-        /// Возвращает UUID и прямой URL скина.
-        /// При отсутствии игрока или 204/404 выбрасывает InvalidOperationException.
         /// </summary>
         public static async Task<PlayerProfile> GetElyProfileAsync(string nickname)
         {
@@ -140,7 +219,9 @@ namespace LauncherC.Core
                     Nickname = validNick,
                     Uuid = cleanUuid,
                     SkinUrl = skinUrl,
-                    IsOffline = false
+                    AccessToken = "mock_token",
+                    IsOffline = false,
+                    Mode = AuthMode.ElyBy
                 };
             }
             catch (HttpRequestException ex)
@@ -150,21 +231,37 @@ namespace LauncherC.Core
         }
 
         /// <summary>
-        /// Возвращает ссылку на скин игрока для аватара в интерфейсе (c ely.by или ccshead/minotar fallback).
+        /// Парсит строку режима авторизации с обратной совместимостью с флагом IsPirate.
         /// </summary>
-        public static string GetAvatarUrl(string nickname, bool isPirate)
+        public static AuthMode ResolveAuthMode(LauncherSettings settings)
         {
-            if (string.IsNullOrWhiteSpace(nickname))
+            if (string.Equals(settings.AuthMode, "microsoft", StringComparison.OrdinalIgnoreCase))
+                return AuthMode.Microsoft;
+            if (string.Equals(settings.AuthMode, "pirate", StringComparison.OrdinalIgnoreCase))
+                return AuthMode.Pirate;
+            if (string.Equals(settings.AuthMode, "elyby", StringComparison.OrdinalIgnoreCase))
+                return AuthMode.ElyBy;
+
+            return settings.IsPirate ? AuthMode.Pirate : AuthMode.ElyBy;
+        }
+
+        /// <summary>
+        /// Возвращает URL аватара (головы) игрока для предпросмотра.
+        /// </summary>
+        public static string GetAvatarUrl(string nickname, AuthMode mode)
+        {
+            if (mode == AuthMode.Pirate || string.IsNullOrWhiteSpace(nickname))
             {
-                nickname = "Player";
+                return "https://minotar.net/avatar/Steve/64.png";
             }
 
-            if (!isPirate)
+            string clean = Uri.EscapeDataString(nickname.Trim());
+            if (mode == AuthMode.Microsoft)
             {
-                return $"{Config.ElybySkinsystemBase}/skins/{Uri.EscapeDataString(nickname)}.png";
+                return $"https://minotar.net/helm/{clean}/64.png";
             }
 
-            return $"https://minotar.net/avatar/{Uri.EscapeDataString(nickname)}/64.png";
+            return $"https://minotar.net/helm/{clean}/64.png";
         }
     }
 }

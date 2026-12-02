@@ -30,16 +30,18 @@ namespace LauncherC.Core
             IProgress<double>? progress = null,
             CancellationToken ct = default)
         {
+            var loc = LocalizationManager.Instance;
+
             // 1. Проверяем пользовательский путь, если указан
             if (!string.IsNullOrWhiteSpace(customJavaPath) && File.Exists(customJavaPath))
             {
-                log($"[JVM] Проверка пользовательского пути: {customJavaPath}");
+                log(loc.Get("log_jvm_custom_checking", customJavaPath));
                 if (CheckJavaVersion(customJavaPath) >= 21)
                 {
-                    log($"[JVM] Пользовательская Java 21+ подтверждена: {customJavaPath}");
+                    log(loc.Get("log_jvm_custom_verified", customJavaPath));
                     return customJavaPath;
                 }
-                log("[JVM] Предупреждение: Указанная пользовательская Java ниже версии 21. Ищем альтернативы...");
+                log(loc["log_jvm_custom_low"]);
             }
 
             // 2. Проверяем стандартный Mojang рантайм в папке игры
@@ -54,7 +56,7 @@ namespace LauncherC.Core
             string? localExe = FindJavaExeInDir(adoptiumDir);
             if (!string.IsNullOrEmpty(localExe) && CheckJavaVersion(localExe) >= 21)
             {
-                log($"[JVM] Обнаружена локальная Java 21: {localExe}");
+                log(loc.Get("log_jvm_local_found", localExe));
                 return localExe;
             }
 
@@ -62,20 +64,21 @@ namespace LauncherC.Core
             string? systemJava = FindSystemJava21();
             if (!string.IsNullOrEmpty(systemJava))
             {
-                log($"[JVM] Обнаружена системная Java 21: {systemJava}");
+                log(loc.Get("log_jvm_system_found", systemJava));
                 return systemJava;
             }
 
             // 5. Автоматическая загрузка Java 21
-            log("[JVM] Java 21 не найдена в системе.");
-            log("[JVM] Запуск автоматической загрузки OpenJDK 21 (Eclipse Temurin)...");
-            log("[JVM] Размер загрузки ~190 МБ. Пожалуйста, не закрывайте лаунчер.");
+            log(loc["log_jvm_not_found"]);
+            log(loc["log_jvm_download_start"]);
+            log(loc["log_jvm_download_size"]);
 
             return await DownloadAndInstallAdoptiumAsync(minecraftDir, log, progress, ct);
         }
 
         /// <summary>
-        /// Скачивает официальный архив OpenJDK 21 от Adoptium и распаковывает в minecraftDir/runtime/java-21.
+        /// Скачивает официальный архив OpenJDK 21 от Adoptium и распаковывает в runtime/java-runtime-delta/windows-x64/java-runtime-delta.
+        /// Полностью восстанавливает стандартную структуру рантайма Mojang/Python.
         /// </summary>
         private static async Task<string> DownloadAndInstallAdoptiumAsync(
             string minecraftDir,
@@ -83,15 +86,17 @@ namespace LauncherC.Core
             IProgress<double>? progress,
             CancellationToken ct)
         {
+            var loc = LocalizationManager.Instance;
             string runtimeRoot = Path.Combine(minecraftDir, "runtime");
             Directory.CreateDirectory(runtimeRoot);
 
-            string targetDir = Path.Combine(runtimeRoot, "java-21");
-            string zipPath = Path.Combine(runtimeRoot, "java-21-temp.zip");
+            // Стандартный путь как в Python: runtime/java-runtime-delta/windows-x64/java-runtime-delta
+            string targetDir = Path.Combine(runtimeRoot, Config.JvmRuntimeName, "windows-x64", Config.JvmRuntimeName);
+            string zipPath = Path.Combine(runtimeRoot, "java-temp.zip");
 
             try
             {
-                log($"[JVM] Запрос загрузки с {Config.AdoptiumJava21Url}...");
+                log(loc.Get("log_jvm_download_req", Config.AdoptiumJava21Url));
 
                 using (var response = await HttpClient.GetAsync(Config.AdoptiumJava21Url, HttpCompletionOption.ResponseHeadersRead, ct))
                 {
@@ -118,7 +123,7 @@ namespace LauncherC.Core
                     }
                 }
 
-                log("[JVM] Загрузка архива завершена. Распаковка файлов...");
+                log(loc["log_jvm_extracting"]);
 
                 if (Directory.Exists(targetDir))
                 {
@@ -150,13 +155,29 @@ namespace LauncherC.Core
                 Directory.Delete(extractTemp, true);
                 if (File.Exists(zipPath)) File.Delete(zipPath);
 
+                // Создаем .version файл для полной совместимости со структурой Mojang
+                try
+                {
+                    string versionFile = Path.Combine(runtimeRoot, Config.JvmRuntimeName, "windows-x64", ".version");
+                    File.WriteAllText(versionFile, "21.0.7\n");
+                }
+                catch { }
+
+                // Удаляем старую нестандартную папку java-21 при ее наличии
+                try
+                {
+                    string legacyJava21 = Path.Combine(runtimeRoot, "java-21");
+                    if (Directory.Exists(legacyJava21)) Directory.Delete(legacyJava21, true);
+                }
+                catch { }
+
                 string? javaExe = FindJavaExeInDir(targetDir);
                 if (string.IsNullOrEmpty(javaExe))
                 {
-                    throw new FileNotFoundException("Не удалось обнаружить java.exe после распаковки рантайма.");
+                    throw new FileNotFoundException(loc["err_java_not_found"]);
                 }
 
-                log($"[JVM] Установка Java 21 успешно завершена: {javaExe}");
+                log(loc.Get("log_jvm_installed", javaExe));
                 return javaExe;
             }
             catch (Exception ex)
@@ -165,7 +186,7 @@ namespace LauncherC.Core
                 {
                     try { File.Delete(zipPath); } catch { }
                 }
-                throw new InvalidOperationException($"Ошибка загрузки или распаковки Java 21: {ex.Message}", ex);
+                throw new InvalidOperationException(loc.Get("err_java_download", ex.Message), ex);
             }
         }
 

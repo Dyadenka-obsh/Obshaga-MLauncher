@@ -33,6 +33,7 @@ namespace LauncherC.Core
         /// </summary>
         public static async Task EnsureBootstrapAsync(string minecraftDir, Action<string> log, CancellationToken ct = default)
         {
+            var loc = LocalizationManager.Instance;
             string jarPath = Path.Combine(minecraftDir, "packwiz-installer-bootstrap.jar");
             string expectedHash = Config.PackwizBootstrapSha256.ToLowerInvariant();
 
@@ -44,13 +45,13 @@ namespace LauncherC.Core
                     return; // Файл уже проверен и готов
                 }
 
-                log("[PACKWIZ] Хэш существующего bootstrap-файла некорректен, повторная загрузка...");
+                log(loc["log_packwiz_hash_mismatch"]);
                 try { File.Delete(jarPath); } catch { }
             }
 
             Directory.CreateDirectory(minecraftDir);
             string tempPath = jarPath + ".tmp";
-            log("[PACKWIZ] Загрузка проверенного packwiz-installer-bootstrap.jar...");
+            log(loc["log_packwiz_downloading"]);
 
             using (var request = new HttpRequestMessage(HttpMethod.Get, Config.PackwizBootstrapUrl))
             {
@@ -68,13 +69,13 @@ namespace LauncherC.Core
             {
                 if (File.Exists(tempPath)) File.Delete(tempPath);
                 throw new InvalidOperationException(
-                    $"Нарушена целостность packwiz-installer-bootstrap! Ожидался хэш {expectedHash}, получен {downloadedHash}"
+                    loc.Get("err_packwiz_integrity", expectedHash, downloadedHash)
                 );
             }
 
             if (File.Exists(jarPath)) File.Delete(jarPath);
             File.Move(tempPath, jarPath);
-            log("[PACKWIZ] Целостность bootstrap-файла успешно подтверждена.");
+            log(loc["log_packwiz_verified"]);
         }
 
         /// <summary>
@@ -87,9 +88,11 @@ namespace LauncherC.Core
             Action<string> log,
             CancellationToken ct = default)
         {
-            await EnsureBootstrapAsync(minecraftDir, log, ct);
+            var loc = LocalizationManager.Instance;
+            string cleanDir = Path.GetFullPath(minecraftDir).TrimEnd('\\', '/');
+            await EnsureBootstrapAsync(cleanDir, log, ct);
 
-            string jarPath = Path.Combine(minecraftDir, "packwiz-installer-bootstrap.jar");
+            string jarPath = Path.Combine(cleanDir, "packwiz-installer-bootstrap.jar");
 
             // Использование парного java.exe для консольного вывода если передан javaw.exe
             string execJava = javaPath;
@@ -102,17 +105,20 @@ namespace LauncherC.Core
             var psi = new ProcessStartInfo
             {
                 FileName = execJava,
-                Arguments = $"-jar \"{jarPath}\" -g -s client \"{Config.PackwizPackTomlUrl}\"",
-                WorkingDirectory = minecraftDir,
+                WorkingDirectory = cleanDir,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
-                CreateNoWindow = true,
-                StandardOutputEncoding = System.Text.Encoding.UTF8,
-                StandardErrorEncoding = System.Text.Encoding.UTF8
+                CreateNoWindow = true
             };
+            psi.ArgumentList.Add("-jar");
+            psi.ArgumentList.Add(jarPath);
+            psi.ArgumentList.Add("-g");
+            psi.ArgumentList.Add("-s");
+            psi.ArgumentList.Add("client");
+            psi.ArgumentList.Add(Config.PackwizPackTomlUrl);
 
-            log($"[PACKWIZ] Запуск синхронизации: {execJava} -jar {Path.GetFileName(jarPath)} -g -s client...");
+            log(loc.Get("log_packwiz_run_sync", $"{execJava} -jar {Path.GetFileName(jarPath)} -g -s client"));
 
             using var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
 
@@ -140,10 +146,10 @@ namespace LauncherC.Core
 
             if (process.ExitCode != 0)
             {
-                throw new InvalidOperationException($"packwiz-installer завершился с ошибкой (код {process.ExitCode})");
+                throw new InvalidOperationException(loc.Get("err_packwiz_failed", process.ExitCode));
             }
 
-            log("[PACKWIZ] Синхронизация сборки успешно завершена.");
+            log(loc["log_packwiz_success"]);
         }
 
         /// <summary>

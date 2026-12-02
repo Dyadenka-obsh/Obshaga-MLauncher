@@ -23,6 +23,11 @@ namespace LauncherC.Core
         public const string ModLoader = "neoforge";
 
         /// <summary>
+        /// Версия NeoForge по умолчанию (соответствует pack.toml сборки OBSHAGA).
+        /// </summary>
+        public const string DefaultNeoForgeVersion = "21.1.265";
+
+        /// <summary>
         /// URL манифеста packwiz на GitHub для синхронизации клиентских модов, шейдеров и конфигураций.
         /// </summary>
         public const string PackwizPackTomlUrl = "https://raw.githubusercontent.com/Dyadenka-obsh/Obshaga-MServer/refs/heads/main/pack.toml";
@@ -67,10 +72,10 @@ namespace LauncherC.Core
         public const string AdoptiumJava21Url = "https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jdk/hotspot/normal/eclipse";
 
         /// <summary>
-        /// Аргументы JVM по умолчанию (G1GC сборщик мусора, оптимизация пауз).
+        /// Аргументы JVM по умолчанию (G1GC сборщик мусора, оптимизация пауз, совместимость с CustomSkinLoader).
         /// Настройки памяти (-Xmx и -Xms) задаются пользователем исключительно через ползунок ОЗУ!
         /// </summary>
-        public const string DefaultJvmArguments = "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200";
+        public const string DefaultJvmArguments = "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -Dcustomskinloader.ignorePatchFailure=true";
 
         #endregion
 
@@ -102,9 +107,9 @@ namespace LauncherC.Core
         public const string LauncherChangelogUrl = "https://raw.githubusercontent.com/Dyadenka-obsh/Obshaga-MLauncher/refs/heads/main/changelog.txt";
 
         /// <summary>
-        /// Текущая версия форка LauncherC (2.0.0)
+        /// Текущая версия форка LauncherC (2.1.0)
         /// </summary>
-        public const string CurrentVersion = "2.0.0";
+        public const string CurrentVersion = "2.1.0";
 
         /// <summary>
         /// Репозиторий GitHub для проверки обновлений
