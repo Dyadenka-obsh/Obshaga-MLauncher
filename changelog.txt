@@ -1,3 +1,17 @@
+VERSION 2.1.0 - WINTER & AUTO-UPDATE EDITION
+1. Added built-in One-Click Auto-Updater:
+   - Automatically fetches release ZIP assets from GitHub Releases and displays an in-app Update Dialog with release notes and download progress bar.
+   - Safely applies updates and restarts the launcher without manual archive extraction.
+2. Added full Windows Installer (Inno Setup 6):
+   - Generates ApertureLauncher_Setup_v2.1.0.exe with Desktop/Start Menu shortcuts, multi-language wizard (RU/EN/UK), and uninstaller.
+   - Installs into %LocalAppData%\Programs\ApertureLauncher so auto-updates run seamlessly without UAC prompts.
+3. Added New Year Theme (Winter Edition) with animated snowfall:
+   - Automatically enabled by default during the holiday season (December 1 - January 10).
+   - Available for manual selection in Settings and via the theme toggle button alongside Modern 2.0 and Retro 1973.
+4. Added Official Microsoft Account Sign-In:
+   - Integrated CmlLib.Core.Auth.Microsoft with OAuth2 login, silent session restore, sign-out, and real Mojang AccessToken launch support.
+5. Updated documentation with a bilingual README.md (Russian & English) and v2.1.0 project structure.
+
 VERSION 2.0.2 - CLEAN INSTALL & STRUCTURE RESTORATION
 1. Restored standard Mojang / Python game runtime directory structure: Java is placed strictly into runtime/java-runtime-delta/windows-x64/java-runtime-delta with .version verification (no orphan java-21 folders).
 2. Resolved clean NeoForge installation failures:
