@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace LauncherC.Core
 {
@@ -89,7 +90,7 @@ namespace LauncherC.Core
                 res["ScanlinesVisibility"] = Visibility.Visible;
                 res["RetroBannerVisibility"] = Visibility.Visible;
                 res["ThemeTitleBadge"] = "TERMINAL 1973 (v1.2)";
-                res["LogoImageSource"] = "pack://application:,,,/Assets/logo_1973.png";
+                res["LogoImageSource"] = LoadImageSource("pack://application:,,,/Assets/logo_1973.png");
             }
             else if (theme == AppTheme.NewYear)
             {
@@ -141,7 +142,7 @@ namespace LauncherC.Core
                 res["ScanlinesVisibility"] = Visibility.Collapsed;
                 res["RetroBannerVisibility"] = Visibility.Collapsed;
                 res["ThemeTitleBadge"] = "❄ NEW YEAR EDITION";
-                res["LogoImageSource"] = "pack://application:,,,/Assets/icon.ico";
+                res["LogoImageSource"] = LoadImageSource("pack://application:,,,/Assets/icon.ico");
             }
             else if (theme == AppTheme.Changed)
             {
@@ -194,7 +195,7 @@ namespace LauncherC.Core
                 res["ScanlinesVisibility"] = Visibility.Collapsed;
                 res["RetroBannerVisibility"] = Visibility.Collapsed;
                 res["ThemeTitleBadge"] = "CHANGED // DARK LATEX";
-                res["LogoImageSource"] = "pack://application:,,,/Assets/logo_m.png";
+                res["LogoImageSource"] = LoadImageSource("pack://application:,,,/Assets/logo_m.png");
             }
             else
             {
@@ -247,7 +248,7 @@ namespace LauncherC.Core
                 res["ScanlinesVisibility"] = Visibility.Collapsed;
                 res["RetroBannerVisibility"] = Visibility.Collapsed;
                 res["ThemeTitleBadge"] = "MODERN 2.1 BLUE";
-                res["LogoImageSource"] = "pack://application:,,,/Assets/logo_m.png";
+                res["LogoImageSource"] = LoadImageSource("pack://application:,,,/Assets/logo_m.png");
             }
 
             ThemeChanged?.Invoke(CurrentTheme);
@@ -302,6 +303,17 @@ namespace LauncherC.Core
                 AppTheme.Changed => "changed",
                 _ => "modern"
             };
+        }
+
+        private static ImageSource LoadImageSource(string packUri)
+        {
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.UriSource = new Uri(packUri, UriKind.Absolute);
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.EndInit();
+            bmp.Freeze();
+            return bmp;
         }
     }
 }
