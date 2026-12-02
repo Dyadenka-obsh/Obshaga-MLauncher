@@ -40,10 +40,17 @@ namespace LauncherC.Core
         public string CustomJavaPath { get; set; } = "";
 
         /// <summary>
-        /// Выбранная тема оформления (modern / retro).
+        /// Выбранная тема оформления (auto / modern / retro / newyear).
+        /// При "auto" с 1 декабря по 10 января автоматически включается новогодняя тема.
         /// </summary>
         [JsonPropertyName("theme")]
-        public string Theme { get; set; } = "modern";
+        public string Theme { get; set; } = "auto";
+
+        /// <summary>
+        /// Режим авторизации: "elyby", "pirate" или "microsoft".
+        /// </summary>
+        [JsonPropertyName("auth_mode")]
+        public string AuthMode { get; set; } = "";
 
         /// <summary>
         /// Пользовательские аргументы JVM.

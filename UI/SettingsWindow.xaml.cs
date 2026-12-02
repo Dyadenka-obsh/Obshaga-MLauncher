@@ -104,23 +104,34 @@ namespace LauncherC.UI
             ApplySliderStyle(AppTheme.Retro);
         }
 
+        private void BtnThemeNewYear_Click(object sender, RoutedEventArgs e)
+        {
+            ThemeManager.ApplyTheme(AppTheme.NewYear);
+            _settings.Theme = "newyear";
+            UpdateThemeButtonStates(AppTheme.NewYear);
+            ApplySliderStyle(AppTheme.NewYear);
+        }
+
         private void UpdateThemeButtonStates(AppTheme active)
         {
-            if (active == AppTheme.Modern)
+            SetThemeBtnActive(BtnThemeModern, active == AppTheme.Modern);
+            SetThemeBtnActive(BtnThemeRetro, active == AppTheme.Retro);
+            SetThemeBtnActive(BtnThemeNewYear, active == AppTheme.NewYear);
+
+            SliderRam.Style = (Style)FindResource(active == AppTheme.Retro ? "RetroSliderStyle" : "ModernSliderStyle");
+        }
+
+        private static void SetThemeBtnActive(Button btn, bool isActive)
+        {
+            if (isActive)
             {
-                BtnThemeModern.SetResourceReference(Button.BackgroundProperty, "BrushAccent");
-                BtnThemeModern.SetResourceReference(Button.ForegroundProperty, "BrushAccentText");
-                BtnThemeRetro.SetResourceReference(Button.BackgroundProperty, "BrushBtnNormalBg");
-                BtnThemeRetro.SetResourceReference(Button.ForegroundProperty, "BrushTextPrimary");
-                SliderRam.Style = (Style)FindResource("ModernSliderStyle");
+                btn.SetResourceReference(Button.BackgroundProperty, "BrushAccent");
+                btn.SetResourceReference(Button.ForegroundProperty, "BrushAccentText");
             }
             else
             {
-                BtnThemeModern.SetResourceReference(Button.BackgroundProperty, "BrushBtnNormalBg");
-                BtnThemeModern.SetResourceReference(Button.ForegroundProperty, "BrushTextPrimary");
-                BtnThemeRetro.SetResourceReference(Button.BackgroundProperty, "BrushAccent");
-                BtnThemeRetro.SetResourceReference(Button.ForegroundProperty, "BrushAccentText");
-                SliderRam.Style = (Style)FindResource("RetroSliderStyle");
+                btn.SetResourceReference(Button.BackgroundProperty, "BrushBtnNormalBg");
+                btn.SetResourceReference(Button.ForegroundProperty, "BrushTextPrimary");
             }
         }
 
@@ -132,6 +143,7 @@ namespace LauncherC.UI
             LblTheme.Text = _loc["theme_label"];
             BtnThemeModern.Content = _loc["theme_opt_modern"];
             BtnThemeRetro.Content = _loc["theme_opt_retro"];
+            BtnThemeNewYear.Content = _loc["theme_opt_newyear"];
 
             LblGameDir.Text = _loc["game_dir_label"];
             BtnBrowsePath.Content = _loc["game_dir_browse"];

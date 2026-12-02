@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using CmlLib.Core;
 using CmlLib.Core.Auth;
+using CmlLib.Core.ProcessBuilder;
 using CmlLib.Core.Version;
 
 namespace LauncherC.Core
@@ -56,7 +57,7 @@ namespace LauncherC.Core
             }
 
             var mcPath = new MinecraftPath(cleanMinecraftDir);
-            var launcher = new CMLauncher(mcPath);
+            var launcher = new MinecraftLauncher(mcPath);
 
             // 1. Поиск уже установленной версии NeoForge в папке versions
             string versionsDir = Path.Combine(cleanMinecraftDir, "versions");
@@ -79,7 +80,7 @@ namespace LauncherC.Core
                         var neoObj = await launcher.GetVersionAsync(existingVersion);
                         if (neoObj != null)
                         {
-                            await launcher.CheckAndDownloadAsync(neoObj);
+                            await launcher.InstallAsync(neoObj);
                         }
                     }
                     catch (Exception ex)
@@ -99,7 +100,7 @@ namespace LauncherC.Core
                 if (version != null)
                 {
                     log(loc.Get("log_mc_downloading", Config.MinecraftVersion));
-                    await launcher.CheckAndDownloadAsync(version);
+                    await launcher.InstallAsync(version);
                 }
             }
             catch (Exception ex)
@@ -243,7 +244,7 @@ namespace LauncherC.Core
                         var neoObj = await launcher.GetVersionAsync(installedId);
                         if (neoObj != null)
                         {
-                            await launcher.CheckAndDownloadAsync(neoObj);
+                            await launcher.InstallAsync(neoObj);
                         }
                     }
                     catch (Exception ex)
@@ -390,8 +391,9 @@ namespace LauncherC.Core
                 });
             }
 
-            // 3. Передача скина ely.by если задан
-            if (!string.IsNullOrWhiteSpace(profile.SkinUrl) &&
+            // 3. Передача скина ely.by если задан (не для лицензии Microsoft)
+            if (profile.Mode != AuthMode.Microsoft &&
+                !string.IsNullOrWhiteSpace(profile.SkinUrl) &&
                 Regex.IsMatch(profile.SkinUrl, @"^https?://[a-zA-Z0-9.\-_/:]+$"))
             {
                 jvmArgs.Add($"-Delyby.skinUrl={profile.SkinUrl}");
@@ -406,7 +408,7 @@ namespace LauncherC.Core
 
             string cleanMinecraftDir = Path.GetFullPath(minecraftDir).TrimEnd('\\', '/');
             var mcPath = new MinecraftPath(cleanMinecraftDir);
-            var launcher = new CMLauncher(mcPath);
+            var launcher = new MinecraftLauncher(mcPath);
 
             // В CmlLib.Core конструктор MSession имеет порядок параметров:
             // MSession(string username, string accessToken, string uuid)
@@ -415,16 +417,18 @@ namespace LauncherC.Core
                 ? profile.Uuid.Trim()
                 : Guid.NewGuid().ToString("N");
 
-            var session = new MSession(profile.Nickname, "mock_token", validUuid);
+            string accessToken = string.IsNullOrWhiteSpace(profile.AccessToken)
+                ? "mock_token"
+                : profile.AccessToken;
+
+            var session = new MSession(profile.Nickname, accessToken, validUuid);
 
             var launchOption = new MLaunchOption
             {
-                Path = mcPath,
-                StartVersion = await launcher.GetVersionAsync(versionId),
                 Session = session,
                 JavaPath = javaPath,
                 MaximumRamMb = safeRam,
-                JVMArguments = jvmArgs.ToArray(),
+                ExtraJvmArguments = jvmArgs.Select(a => new MArgument(a)).ToList(),
                 ServerIp = Config.ServerHost,
                 ServerPort = Config.ServerPort,
                 GameLauncherName = "ApertureLauncherC",
@@ -433,7 +437,7 @@ namespace LauncherC.Core
 
             var loc = LocalizationManager.Instance;
             log(loc["log_mc_generating_cmd"]);
-            var process = await launcher.CreateProcessAsync(launchOption);
+            var process = await launcher.BuildProcessAsync(versionId, launchOption);
 
             // КРИТИЧЕСКИЙ ФИКС: Очистка дубликатов библиотек из classpath (-cp и -p),
             // чтобы UnionFileSystem NeoForge не падал с DuplicateKeyException
