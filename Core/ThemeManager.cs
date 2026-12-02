@@ -89,8 +89,11 @@ namespace LauncherC.Core
 
                 res["ScanlinesVisibility"] = Visibility.Visible;
                 res["RetroBannerVisibility"] = Visibility.Visible;
+                res["ThemeBannerVisibility"] = Visibility.Visible;
+                res["ChangedDecorVisibility"] = Visibility.Collapsed;
                 res["ThemeTitleBadge"] = "TERMINAL 1973 (v1.2)";
-                res["LogoImageSource"] = LoadImageSource("pack://application:,,,/Assets/logo_1973.png");
+                res["LogoImageSource"] = LoadImageSource("pack://application:,,,/Assets/icon.ico");
+                res["BannerLogoSource"] = LoadImageSource("pack://application:,,,/Assets/logo_1973.png");
             }
             else if (theme == AppTheme.NewYear)
             {
@@ -141,8 +144,11 @@ namespace LauncherC.Core
 
                 res["ScanlinesVisibility"] = Visibility.Collapsed;
                 res["RetroBannerVisibility"] = Visibility.Collapsed;
+                res["ThemeBannerVisibility"] = Visibility.Collapsed;
+                res["ChangedDecorVisibility"] = Visibility.Collapsed;
                 res["ThemeTitleBadge"] = "❄ NEW YEAR EDITION";
                 res["LogoImageSource"] = LoadImageSource("pack://application:,,,/Assets/icon.ico");
+                res["BannerLogoSource"] = LoadImageSource("pack://application:,,,/Assets/icon.ico");
             }
             else if (theme == AppTheme.Changed)
             {
@@ -194,8 +200,11 @@ namespace LauncherC.Core
 
                 res["ScanlinesVisibility"] = Visibility.Collapsed;
                 res["RetroBannerVisibility"] = Visibility.Collapsed;
+                res["ThemeBannerVisibility"] = Visibility.Visible;
+                res["ChangedDecorVisibility"] = Visibility.Visible;
                 res["ThemeTitleBadge"] = "CHANGED // DARK LATEX";
-                res["LogoImageSource"] = LoadImageSource("pack://application:,,,/Assets/logo_m.png");
+                res["LogoImageSource"] = LoadImageSource("pack://application:,,,/Assets/icon.ico");
+                res["BannerLogoSource"] = LoadImageSource("pack://application:,,,/Assets/logo_m.png");
             }
             else
             {
@@ -247,8 +256,11 @@ namespace LauncherC.Core
 
                 res["ScanlinesVisibility"] = Visibility.Collapsed;
                 res["RetroBannerVisibility"] = Visibility.Collapsed;
+                res["ThemeBannerVisibility"] = Visibility.Visible;
+                res["ChangedDecorVisibility"] = Visibility.Collapsed;
                 res["ThemeTitleBadge"] = "MODERN 2.1 BLUE";
-                res["LogoImageSource"] = LoadImageSource("pack://application:,,,/Assets/logo_m.png");
+                res["LogoImageSource"] = LoadImageSource("pack://application:,,,/Assets/icon.ico");
+                res["BannerLogoSource"] = LoadImageSource("pack://application:,,,/Assets/logo_m.png");
             }
 
             ThemeChanged?.Invoke(CurrentTheme);

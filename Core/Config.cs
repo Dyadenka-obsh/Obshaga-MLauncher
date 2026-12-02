@@ -107,9 +107,9 @@ namespace LauncherC.Core
         public const string LauncherChangelogUrl = "https://raw.githubusercontent.com/Dyadenka-obsh/Obshaga-MLauncher/refs/heads/main/changelog.txt";
 
         /// <summary>
-        /// Текущая версия форка LauncherC (2.1.1)
+        /// Текущая версия форка LauncherC (2.1.1b)
         /// </summary>
-        public const string CurrentVersion = "2.1.1";
+        public const string CurrentVersion = "2.1.1b";
 
         /// <summary>
         /// Репозиторий GitHub для проверки обновлений
