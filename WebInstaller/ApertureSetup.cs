@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -308,7 +309,7 @@ namespace ApertureWebInstaller
                 string apiUrl = "https://api.github.com/repos/" + GitHubRepo + "/releases/latest";
                 string json = await _http.GetStringAsync(apiUrl);
 
-                var serializer = new JavaScriptSerializer();
+                var serializer = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
                 var root = serializer.Deserialize<Dictionary<string, object>>(json);
 
                 string tag = root != null && root.ContainsKey("tag_name")
@@ -318,12 +319,12 @@ namespace ApertureWebInstaller
                 ReleaseAssetInfo zipAsset = null;
                 ReleaseAssetInfo exeAsset = null;
 
-                var assets = root != null && root.ContainsKey("assets") ? root["assets"] as object[] : null;
+                var assets = root != null && root.ContainsKey("assets") ? root["assets"] as IEnumerable : null;
                 if (assets != null)
                 {
                     foreach (var item in assets)
                     {
-                        var dict = item as Dictionary<string, object>;
+                        var dict = item as IDictionary<string, object>;
                         if (dict == null) continue;
 
                         string name = dict.ContainsKey("name") ? Convert.ToString(dict["name"]) : "";
