@@ -12,6 +12,7 @@
         AllowsTransparency="True"
         BorderBrush="{DynamicResource BrushWindowBorder}"
         BorderThickness="2"
+        Cursor="{DynamicResource ThemeCursor}"
         MouseLeftButtonDown="Window_MouseLeftButtonDown"
         Loaded="Window_Loaded">
 
@@ -24,7 +25,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource BrushBtnNormalBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="14,8"/>
-            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Cursor" Value="{DynamicResource ThemeCursorHand}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="{DynamicResource FontFamilyMain}"/>
             <Setter Property="Template">
@@ -35,7 +36,10 @@
                                     BorderBrush="{TemplateBinding BorderBrush}" 
                                     BorderThickness="{TemplateBinding BorderThickness}" 
                                     CornerRadius="{DynamicResource CornerRadiusButton}">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                                <Grid>
+                                    <Border VerticalAlignment="Top" Height="1" Margin="4,0,4,0" Background="#22FFFFFF" IsHitTestVisible="False"/>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                                </Grid>
                             </Border>
                             <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill"
                                   Height="6" Margin="6,0,6,-5" IsHitTestVisible="False"
@@ -70,7 +74,10 @@
                                     BorderBrush="{TemplateBinding BorderBrush}" 
                                     BorderThickness="{TemplateBinding BorderThickness}" 
                                     CornerRadius="{DynamicResource CornerRadiusButton}">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                                <Grid>
+                                    <Border VerticalAlignment="Top" Height="1" Margin="4,0,4,0" Background="#22FFFFFF" IsHitTestVisible="False"/>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                                </Grid>
                             </Border>
                             <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill"
                                   Height="6" Margin="6,0,6,-5" IsHitTestVisible="False"
@@ -104,7 +111,10 @@
                                     BorderBrush="{TemplateBinding BorderBrush}" 
                                     BorderThickness="{TemplateBinding BorderThickness}" 
                                     CornerRadius="{DynamicResource CornerRadiusButton}">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                                <Grid>
+                                    <Border VerticalAlignment="Top" Height="1" Margin="4,0,4,0" Background="#22FFFFFF" IsHitTestVisible="False"/>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                                </Grid>
                             </Border>
                             <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill"
                                   Height="6" Margin="6,0,6,-5" IsHitTestVisible="False"
@@ -149,9 +159,22 @@
                 <Border Background="{DynamicResource BrushAccent}" Width="8" Height="20" CornerRadius="{DynamicResource CornerRadiusButton}" Margin="0,0,10,0"/>
                 <TextBlock x:Name="TxtTitle" Text="Настройки Aperture" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
             </StackPanel>
-            <Button DockPanel.Dock="Right" Content="✕" Width="30" Height="30" 
-                    Background="Transparent" Foreground="{DynamicResource BrushTextSecondary}" BorderThickness="0" 
-                    FontSize="14" Cursor="Hand" Click="CloseBtn_Click"/>
+            <Button DockPanel.Dock="Right" Content="✕" Width="30" Height="30" FontSize="13"
+                    Cursor="{DynamicResource ThemeCursorHand}" Click="CloseBtn_Click">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="Transparent" CornerRadius="{DynamicResource CornerRadiusButton}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#E11D48"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
         </DockPanel>
 
         <!-- Scrollable Settings Body -->
@@ -189,6 +212,144 @@
                                     Style="{StaticResource ModernBtn}" Margin="4,0,0,0" Height="34" 
                                     Click="BtnThemeChanged_Click"/>
                         </Grid>
+
+                        <CheckBox x:Name="ChkSnowCursor"
+                                  Content="Реакция снега на курсор (зимняя тема)"
+                                  Foreground="{DynamicResource BrushTextPrimary}"
+                                  FontSize="12"
+                                  Margin="0,10,0,0"
+                                  Cursor="{DynamicResource ThemeCursorHand}"/>
+
+                        <!-- Выбор акцентного цвета для темы Changed -->
+                        <StackPanel Margin="0,10,0,0">
+                            <TextBlock x:Name="LblChangedColor" Text="Цвет акцента темы Changed:"
+                                       Foreground="{DynamicResource BrushTextSecondary}" FontSize="11" Margin="0,0,0,6"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnColorWhite" Tag="#F4F4F5" Width="26" Height="26" Margin="0,0,7,0" Cursor="{DynamicResource ThemeCursorHand}" Click="BtnChangedColor_Click" ToolTip="Белый">
+                                    <Button.Template><ControlTemplate TargetType="Button"><Ellipse Fill="#F4F4F5" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.2"/></ControlTemplate></Button.Template>
+                                </Button>
+                                <Button x:Name="BtnColorSky" Tag="#38BDF8" Width="26" Height="26" Margin="0,0,7,0" Cursor="{DynamicResource ThemeCursorHand}" Click="BtnChangedColor_Click" ToolTip="Бирюзовый">
+                                    <Button.Template><ControlTemplate TargetType="Button"><Ellipse Fill="#38BDF8" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.2"/></ControlTemplate></Button.Template>
+                                </Button>
+                                <Button x:Name="BtnColorPink" Tag="#F472B6" Width="26" Height="26" Margin="0,0,7,0" Cursor="{DynamicResource ThemeCursorHand}" Click="BtnChangedColor_Click" ToolTip="Розовый">
+                                    <Button.Template><ControlTemplate TargetType="Button"><Ellipse Fill="#F472B6" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.2"/></ControlTemplate></Button.Template>
+                                </Button>
+                                <Button x:Name="BtnColorViolet" Tag="#C084FC" Width="26" Height="26" Margin="0,0,7,0" Cursor="{DynamicResource ThemeCursorHand}" Click="BtnChangedColor_Click" ToolTip="Фиолетовый">
+                                    <Button.Template><ControlTemplate TargetType="Button"><Ellipse Fill="#C084FC" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.2"/></ControlTemplate></Button.Template>
+                                </Button>
+                                <Button x:Name="BtnColorCrimson" Tag="#F87171" Width="26" Height="26" Margin="0,0,7,0" Cursor="{DynamicResource ThemeCursorHand}" Click="BtnChangedColor_Click" ToolTip="Красный">
+                                    <Button.Template><ControlTemplate TargetType="Button"><Ellipse Fill="#F87171" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.2"/></ControlTemplate></Button.Template>
+                                </Button>
+                                <Button x:Name="BtnColorEmerald" Tag="#34D399" Width="26" Height="26" Margin="0,0,7,0" Cursor="{DynamicResource ThemeCursorHand}" Click="BtnChangedColor_Click" ToolTip="Изумрудный">
+                                    <Button.Template><ControlTemplate TargetType="Button"><Ellipse Fill="#34D399" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.2"/></ControlTemplate></Button.Template>
+                                </Button>
+                                <Button x:Name="BtnColorGold" Tag="#FACC15" Width="26" Height="26" Cursor="{DynamicResource ThemeCursorHand}" Click="BtnChangedColor_Click" ToolTip="Золотой">
+                                    <Button.Template><ControlTemplate TargetType="Button"><Ellipse Fill="#FACC15" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2.2"/></ControlTemplate></Button.Template>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 1.5 ВЫБОР СТИЛЯ КУРСОРА -->
+                <Border Background="{DynamicResource BrushCardBg}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource CornerRadiusCard}" Padding="14" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock x:Name="LblCursorStyle" Text="Стиль курсора:" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" FontSize="13" Margin="0,0,0,8"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Button x:Name="BtnCursorAuto" Grid.Row="0" Grid.Column="0" Content="По теме (Авто)"
+                                    Style="{StaticResource ModernBtn}" Margin="0,0,4,6" Height="32" FontSize="11" Padding="6,4"
+                                    Click="BtnCursorAuto_Click"/>
+
+                            <Button x:Name="BtnCursorPortal" Grid.Row="0" Grid.Column="1" Content="Портал"
+                                    Style="{StaticResource ModernBtn}" Margin="2,0,2,6" Height="32" FontSize="11" Padding="6,4"
+                                    Click="BtnCursorPortal_Click"/>
+
+                            <Button x:Name="BtnCursorEmerald" Grid.Row="0" Grid.Column="2" Content="Изумруд"
+                                    Style="{StaticResource ModernBtn}" Margin="4,0,0,6" Height="32" FontSize="11" Padding="6,4"
+                                    Click="BtnCursorEmerald_Click"/>
+
+                            <Button x:Name="BtnCursorCrimson" Grid.Row="1" Grid.Column="0" Content="Кримсон"
+                                    Style="{StaticResource ModernBtn}" Margin="0,0,4,6" Height="32" FontSize="11" Padding="6,4"
+                                    Click="BtnCursorCrimson_Click"/>
+
+                            <Button x:Name="BtnCursorAmethyst" Grid.Row="1" Grid.Column="1" Content="Аметист"
+                                    Style="{StaticResource ModernBtn}" Margin="2,0,2,6" Height="32" FontSize="11" Padding="6,4"
+                                    Click="BtnCursorAmethyst_Click"/>
+
+                            <Button x:Name="BtnCursorThunder" Grid.Row="1" Grid.Column="2" Content="⚡ Молния"
+                                    Style="{StaticResource ModernBtn}" Margin="4,0,0,6" Height="32" FontSize="11" Padding="6,4"
+                                    Click="BtnCursorThunder_Click"/>
+
+                            <Button x:Name="BtnCursorCyber" Grid.Row="2" Grid.Column="0" Content="Киберпанк"
+                                    Style="{StaticResource ModernBtn}" Margin="0,0,4,0" Height="32" FontSize="11" Padding="6,4"
+                                    Click="BtnCursorCyber_Click"/>
+
+                            <Button x:Name="BtnCursorGold" Grid.Row="2" Grid.Column="1" Content="Золотой (Люкс)"
+                                    Style="{StaticResource ModernBtn}" Margin="2,0,2,0" Height="32" FontSize="11" Padding="6,4"
+                                    Click="BtnCursorGold_Click"/>
+
+                            <Button x:Name="BtnCursorMatrix" Grid.Row="2" Grid.Column="2" Content="Матрица (CRT)"
+                                    Style="{StaticResource ModernBtn}" Margin="4,0,0,0" Height="32" FontSize="11" Padding="6,4"
+                                    Click="BtnCursorMatrix_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 1.8 ПОВЕДЕНИЕ ЛАУНЧЕРА И ЗВУКИ -->
+                <Border Background="{DynamicResource BrushCardBg}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="{DynamicResource CornerRadiusCard}" Padding="14" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock x:Name="LblBehavior" Text="Поведение лаунчера:" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" FontSize="13" Margin="0,0,0,8"/>
+
+                        <CheckBox x:Name="ChkUiSounds"
+                                  Content="Звуки интерфейса (под каждую тему)"
+                                  Foreground="{DynamicResource BrushTextPrimary}"
+                                  FontSize="12" Margin="0,0,0,6"
+                                  Cursor="{DynamicResource ThemeCursorHand}"/>
+
+                        <CheckBox x:Name="ChkAutoJoinServer"
+                                  Content="Автоподключение к серверу OBSHAGA при запуске"
+                                  Foreground="{DynamicResource BrushTextPrimary}"
+                                  FontSize="12" Margin="0,0,0,6"
+                                  Cursor="{DynamicResource ThemeCursorHand}"/>
+
+                        <CheckBox x:Name="ChkHideOnLaunch"
+                                  Content="Сворачивать лаунчер во время игры"
+                                  Foreground="{DynamicResource BrushTextPrimary}"
+                                  FontSize="12" Margin="0,0,0,6"
+                                  Cursor="{DynamicResource ThemeCursorHand}"/>
+
+                        <CheckBox x:Name="ChkEcoMode"
+                                  Content="Эко-режим (отключить фоновые анимации)"
+                                  Foreground="{DynamicResource BrushTextPrimary}"
+                                  FontSize="12" Margin="0,0,0,6"
+                                  Cursor="{DynamicResource ThemeCursorHand}"/>
+
+                        <CheckBox x:Name="ChkAutoUpdate"
+                                  Content="Автообновление лаунчера при запуске (с GitHub)"
+                                  Foreground="{DynamicResource BrushTextPrimary}"
+                                  FontSize="12" Margin="0,0,0,10"
+                                  Cursor="{DynamicResource ThemeCursorHand}"/>
+
+                        <DockPanel>
+                            <Button x:Name="BtnCheckUpdates" DockPanel.Dock="Left" Content="🔄 Проверить обновления"
+                                    Style="{StaticResource ModernBtn}" Height="30" FontSize="11" Padding="10,4"
+                                    Click="BtnCheckUpdates_Click"/>
+                            <TextBlock x:Name="TxtUpdateCheckStatus" Text="" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource BrushTextSecondary}" FontSize="11" Margin="10,0,0,0"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
                     </StackPanel>
                 </Border>
 
@@ -338,7 +499,8 @@
         <!-- Footer -->
         <DockPanel Grid.Row="2" Margin="0,10,0,0">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="v2.1.1 C# Edition" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11"/>
+                <TextBlock Text="v3.0.0 OMEGA" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <Button x:Name="BtnResetSettings" Content="🔄 Сбросить настройки" Style="{StaticResource ModernBtn}" Padding="10,6" FontSize="11" Click="BtnResetSettings_Click"/>
             </StackPanel>
             
             <Button x:Name="BtnSaveClose" DockPanel.Dock="Right" Content="Сохранить и закрыть" 

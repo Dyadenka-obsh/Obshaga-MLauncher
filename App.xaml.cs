@@ -1,4 +1,6 @@
 ﻿using System.Windows;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using LauncherC.Core;
 
 namespace LauncherC;
@@ -12,9 +14,21 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // Загружаем сохранённую тему из настроек
+        // Загружаем сохранённую тему и звуки из настроек
         var settings = SettingsManager.LoadSettings();
+        SoundEffectService.IsEnabled = settings.UiSoundsEnabled;
         var theme = ThemeManager.Parse(settings.Theme);
         ThemeManager.ApplyTheme(theme);
+
+        // Глобальные звуки на нажатие каждой клавиши клавиатуры и каждой кнопки/чекбокса во всех окнах
+        EventManager.RegisterClassHandler(
+            typeof(Window),
+            UIElement.PreviewKeyDownEvent,
+            new KeyEventHandler((_, args) => SoundEffectService.PlayKeyPress(args.Key)));
+
+        EventManager.RegisterClassHandler(
+            typeof(ButtonBase),
+            ButtonBase.ClickEvent,
+            new RoutedEventHandler((_, _) => SoundEffectService.PlayThemeClick()));
     }
 }

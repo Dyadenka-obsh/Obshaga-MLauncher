@@ -58,6 +58,55 @@ namespace LauncherC.Core
         /// </summary>
         [JsonPropertyName("jvm_arguments")]
         public string JvmArguments { get; set; } = Config.DefaultJvmArguments;
+
+        /// <summary>
+        /// Реагируют ли сугробы в зимней теме на наведение курсора.
+        /// </summary>
+        [JsonPropertyName("snow_cursor_interaction")]
+        public bool SnowCursorInteraction { get; set; } = true;
+
+        /// <summary>
+        /// Выбранный стиль курсора ("auto", "portal", "emerald", "crimson", "amethyst", "minecraft", "cyber").
+        /// При "auto" курсор подбирается автоматически под активную тему.
+        /// </summary>
+        [JsonPropertyName("cursor_style")]
+        public string CursorStyle { get; set; } = "auto";
+
+        /// <summary>
+        /// Пользовательский акцентный цвет для темы Changed (HEX, например "#F4F4F5").
+        /// </summary>
+        [JsonPropertyName("changed_accent_color")]
+        public string ChangedAccentColor { get; set; } = "#F4F4F5";
+
+        /// <summary>
+        /// Сворачивать лаунчер во время игры и разворачивать после выхода.
+        /// </summary>
+        [JsonPropertyName("hide_on_launch")]
+        public bool HideLauncherOnLaunch { get; set; } = false;
+
+        /// <summary>
+        /// Тематические звуки интерфейса.
+        /// </summary>
+        [JsonPropertyName("ui_sounds")]
+        public bool UiSoundsEnabled { get; set; } = true;
+
+        /// <summary>
+        /// Автоматически подключаться к серверу OBSHAGA сразу после запуска Minecraft.
+        /// </summary>
+        [JsonPropertyName("auto_join_server")]
+        public bool AutoJoinServer { get; set; } = true;
+
+        /// <summary>
+        /// Автоматически скачивать и устанавливать обновления лаунчера при запуске.
+        /// </summary>
+        [JsonPropertyName("auto_install_updates")]
+        public bool AutoInstallUpdates { get; set; } = true;
+
+        /// <summary>
+        /// Эко-режим (отключает фоновые анимации лаунчера для экономии CPU/батареи).
+        /// </summary>
+        [JsonPropertyName("eco_mode")]
+        public bool EcoMode { get; set; } = false;
     }
 
     /// <summary>

@@ -15,11 +15,16 @@ namespace LauncherC.UI
         private CancellationTokenSource? _cts;
         private bool _isDownloading = false;
 
-        public UpdateDialog(UpdateResult updateInfo)
+        public UpdateDialog(UpdateResult updateInfo, bool autoStart = false)
         {
             InitializeComponent();
             _updateInfo = updateInfo;
             ApplyLocalizationAndData();
+
+            if (autoStart && !string.IsNullOrWhiteSpace(_updateInfo.DownloadUrl))
+            {
+                Loaded += (_, _) => BtnInstallUpdate_Click(this, new RoutedEventArgs());
+            }
         }
 
         private void ApplyLocalizationAndData()

@@ -12,6 +12,7 @@
         AllowsTransparency="True"
         BorderBrush="{DynamicResource BrushWindowBorder}"
         BorderThickness="2"
+        Cursor="{DynamicResource ThemeCursor}"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
 
     <Window.Resources>
@@ -21,7 +22,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource BrushBtnNormalBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="14,8"/>
-            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Cursor" Value="{DynamicResource ThemeCursorHand}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="{DynamicResource FontFamilyMain}"/>
             <Setter Property="Template">
@@ -52,7 +53,7 @@
             <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="18,9"/>
-            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Cursor" Value="{DynamicResource ThemeCursorHand}"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontFamily" Value="{DynamicResource FontFamilyMain}"/>
             <Setter Property="Template">

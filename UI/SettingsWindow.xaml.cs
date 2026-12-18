@@ -32,7 +32,27 @@ namespace LauncherC.UI
             ApplyLocalization();
             LoadCurrentValues();
             UpdateThemeButtonStates(ThemeManager.CurrentTheme);
+            UpdateCursorButtonStates(ThemeManager.CurrentCursorStyle);
+            UpdateChangedColorStates(ThemeManager.CurrentChangedAccentHex);
             ApplySliderStyle(ThemeManager.CurrentTheme);
+
+            // Прожимание курсора (лапка в Changed / снежинка в New Year) при нажатии ЛКМ
+            PreviewMouseLeftButtonDown += (_, _) =>
+            {
+                var pressed = ThemeManager.GetActivePressedCursor();
+                if (pressed != null)
+                {
+                    Mouse.OverrideCursor = pressed;
+                }
+            };
+            PreviewMouseLeftButtonUp += (_, _) =>
+            {
+                if (Mouse.OverrideCursor != null) Mouse.OverrideCursor = null;
+            };
+            Deactivated += (_, _) =>
+            {
+                if (Mouse.OverrideCursor != null) Mouse.OverrideCursor = null;
+            };
         }
 
         #region Перетаскивание окна
@@ -67,7 +87,7 @@ namespace LauncherC.UI
                 var source = e.OriginalSource as DependencyObject;
                 while (source != null && source != this)
                 {
-                    if (source is Button || source is TextBox || source is ScrollBar || source is Slider)
+                    if (source is Button || source is TextBox || source is ScrollBar || source is Slider || source is CheckBox)
                         return;
                     source = VisualTreeHelper.GetParent(source);
                 }
@@ -125,6 +145,60 @@ namespace LauncherC.UI
             ApplySliderStyle(AppTheme.Changed);
         }
 
+        private void SelectCursorStyle(string style)
+        {
+            ThemeManager.ApplyCursorStyle(style);
+            _settings.CursorStyle = ThemeManager.CurrentCursorStyle;
+            UpdateCursorButtonStates(ThemeManager.CurrentCursorStyle);
+        }
+
+        private void BtnCursorAuto_Click(object sender, RoutedEventArgs e) => SelectCursorStyle("auto");
+        private void BtnCursorPortal_Click(object sender, RoutedEventArgs e) => SelectCursorStyle("portal");
+        private void BtnCursorEmerald_Click(object sender, RoutedEventArgs e) => SelectCursorStyle("emerald");
+        private void BtnCursorCrimson_Click(object sender, RoutedEventArgs e) => SelectCursorStyle("crimson");
+        private void BtnCursorAmethyst_Click(object sender, RoutedEventArgs e) => SelectCursorStyle("amethyst");
+        private void BtnCursorThunder_Click(object sender, RoutedEventArgs e) => SelectCursorStyle("thunder");
+        private void BtnCursorCyber_Click(object sender, RoutedEventArgs e) => SelectCursorStyle("cyber");
+        private void BtnCursorGold_Click(object sender, RoutedEventArgs e) => SelectCursorStyle("gold");
+        private void BtnCursorMatrix_Click(object sender, RoutedEventArgs e) => SelectCursorStyle("matrix");
+
+        private void BtnChangedColor_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag is string hex)
+            {
+                ThemeManager.SetChangedAccentColor(hex);
+                _settings.ChangedAccentColor = ThemeManager.CurrentChangedAccentHex;
+                UpdateChangedColorStates(ThemeManager.CurrentChangedAccentHex);
+            }
+        }
+
+        private void UpdateChangedColorStates(string activeHex)
+        {
+            Button[] swatches = { BtnColorWhite, BtnColorSky, BtnColorPink, BtnColorViolet, BtnColorCrimson, BtnColorEmerald, BtnColorGold };
+            foreach (var btn in swatches)
+            {
+                bool isSelected = string.Equals(btn.Tag as string, activeHex, StringComparison.OrdinalIgnoreCase);
+                btn.BorderBrush = isSelected
+                    ? new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF))
+                    : new SolidColorBrush(Color.FromArgb(0x55, 0x94, 0xA3, 0xB8));
+                btn.Opacity = isSelected ? 1.0 : 0.72;
+            }
+        }
+
+        private void UpdateCursorButtonStates(string activeStyle)
+        {
+            string active = ThemeManager.NormalizeCursorStyle(activeStyle);
+            SetThemeBtnActive(BtnCursorAuto, active == "auto");
+            SetThemeBtnActive(BtnCursorPortal, active == "portal");
+            SetThemeBtnActive(BtnCursorEmerald, active == "emerald");
+            SetThemeBtnActive(BtnCursorCrimson, active == "crimson");
+            SetThemeBtnActive(BtnCursorAmethyst, active == "amethyst");
+            SetThemeBtnActive(BtnCursorThunder, active == "thunder");
+            SetThemeBtnActive(BtnCursorCyber, active == "cyber");
+            SetThemeBtnActive(BtnCursorGold, active == "gold");
+            SetThemeBtnActive(BtnCursorMatrix, active == "matrix");
+        }
+
         private void UpdateThemeButtonStates(AppTheme active)
         {
             SetThemeBtnActive(BtnThemeModern, active == AppTheme.Modern);
@@ -165,6 +239,25 @@ namespace LauncherC.UI
             BtnThemeRetro.Content = _loc["theme_opt_retro"];
             BtnThemeNewYear.Content = _loc["theme_opt_newyear"];
             BtnThemeChanged.Content = _loc["theme_opt_changed"];
+            ChkSnowCursor.Content = _loc["snow_cursor_label"];
+
+            LblCursorStyle.Text = _loc["cursor_label"];
+            BtnCursorAuto.Content = _loc["cursor_opt_auto"];
+            BtnCursorPortal.Content = _loc["cursor_opt_portal"];
+            BtnCursorEmerald.Content = _loc["cursor_opt_emerald"];
+            BtnCursorCrimson.Content = _loc["cursor_opt_crimson"];
+            BtnCursorAmethyst.Content = _loc["cursor_opt_amethyst"];
+            BtnCursorThunder.Content = _loc["cursor_opt_thunder"];
+            BtnCursorCyber.Content = _loc["cursor_opt_cyber"];
+            BtnCursorGold.Content = _loc["cursor_opt_gold"];
+            BtnCursorMatrix.Content = _loc["cursor_opt_matrix"];
+            LblChangedColor.Text = _loc["changed_color_label"];
+            LblBehavior.Text = _loc["behavior_label"];
+            ChkUiSounds.Content = _loc["opt_ui_sounds"];
+            ChkAutoJoinServer.Content = _loc["opt_auto_join"];
+            ChkHideOnLaunch.Content = _loc["opt_hide_on_launch"];
+            ChkEcoMode.Content = _loc["opt_eco_mode"];
+            BtnResetSettings.Content = _loc["btn_reset_settings"];
 
             LblGameDir.Text = _loc["game_dir_label"];
             BtnBrowsePath.Content = _loc["game_dir_browse"];
@@ -211,6 +304,42 @@ namespace LauncherC.UI
             TxtJvmArgs.Text = !string.IsNullOrWhiteSpace(_settings.JvmArguments)
                 ? _settings.JvmArguments
                 : Config.DefaultJvmArguments;
+
+            // Реакция снега на курсор и поведение лаунчера
+            ChkSnowCursor.IsChecked = _settings.SnowCursorInteraction;
+            ChkUiSounds.IsChecked = _settings.UiSoundsEnabled;
+            ChkAutoJoinServer.IsChecked = _settings.AutoJoinServer;
+            ChkHideOnLaunch.IsChecked = _settings.HideLauncherOnLaunch;
+            ChkEcoMode.IsChecked = _settings.EcoMode;
+            ChkAutoUpdate.IsChecked = _settings.AutoInstallUpdates;
+        }
+
+        private async void BtnCheckUpdates_Click(object sender, RoutedEventArgs e)
+        {
+            BtnCheckUpdates.IsEnabled = false;
+            TxtUpdateCheckStatus.Text = "Проверка GitHub...";
+            try
+            {
+                var result = await UpdateChecker.CheckForUpdatesAsync();
+                if (result.HasUpdate && !string.IsNullOrEmpty(result.ReleaseUrl))
+                {
+                    TxtUpdateCheckStatus.Text = $"Доступна версия {result.LatestVersion}!";
+                    var dlg = new UpdateDialog(result, autoStart: ChkAutoUpdate.IsChecked == true) { Owner = this };
+                    dlg.ShowDialog();
+                }
+                else
+                {
+                    TxtUpdateCheckStatus.Text = $"Актуальная версия (v{Config.CurrentVersion})";
+                }
+            }
+            catch
+            {
+                TxtUpdateCheckStatus.Text = "Ошибка подключения к GitHub";
+            }
+            finally
+            {
+                BtnCheckUpdates.IsEnabled = true;
+            }
         }
 
         private void CalculateSystemRam()
@@ -374,11 +503,59 @@ namespace LauncherC.UI
             _settings.JvmArguments = MinecraftLauncherService.SanitizeJvmArguments(TxtJvmArgs.Text);
 
             _settings.Theme = ThemeManager.ToStringName(ThemeManager.CurrentTheme);
+            _settings.CursorStyle = ThemeManager.CurrentCursorStyle;
+            _settings.ChangedAccentColor = ThemeManager.CurrentChangedAccentHex;
+            _settings.SnowCursorInteraction = ChkSnowCursor.IsChecked == true;
+            _settings.UiSoundsEnabled = ChkUiSounds.IsChecked == true;
+            _settings.AutoJoinServer = ChkAutoJoinServer.IsChecked == true;
+            _settings.HideLauncherOnLaunch = ChkHideOnLaunch.IsChecked == true;
+            _settings.EcoMode = ChkEcoMode.IsChecked == true;
+            _settings.AutoInstallUpdates = ChkAutoUpdate.IsChecked == true;
+            SoundEffectService.IsEnabled = _settings.UiSoundsEnabled;
 
             SettingsManager.SaveSettings(_settings);
             SettingsUpdated?.Invoke();
 
             Close();
+        }
+
+        private void BtnResetSettings_Click(object sender, RoutedEventArgs e)
+        {
+            var res = MessageBox.Show(this,
+                "Сбросить все настройки оформления, ОЗУ, JVM и поведения по умолчанию?",
+                _loc["settings_title"],
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (res != MessageBoxResult.Yes) return;
+
+            var def = new LauncherSettings { LastNickname = _settings.LastNickname };
+            _settings.RamMb = def.RamMb;
+            _settings.CustomMinecraftPath = def.CustomMinecraftPath;
+            _settings.CustomJavaPath = def.CustomJavaPath;
+            _settings.JvmArguments = def.JvmArguments;
+            _settings.Theme = def.Theme;
+            _settings.CursorStyle = def.CursorStyle;
+            _settings.ChangedAccentColor = def.ChangedAccentColor;
+            _settings.SnowCursorInteraction = def.SnowCursorInteraction;
+            _settings.UiSoundsEnabled = def.UiSoundsEnabled;
+            _settings.AutoJoinServer = def.AutoJoinServer;
+            _settings.HideLauncherOnLaunch = def.HideLauncherOnLaunch;
+            _settings.EcoMode = def.EcoMode;
+            _settings.AutoInstallUpdates = def.AutoInstallUpdates;
+
+            ThemeManager.SetChangedAccentColor(_settings.ChangedAccentColor);
+            ThemeManager.ApplyTheme(ThemeManager.Parse(_settings.Theme));
+            ThemeManager.ApplyCursorStyle(_settings.CursorStyle);
+            SoundEffectService.IsEnabled = _settings.UiSoundsEnabled;
+
+            LoadCurrentValues();
+            UpdateThemeButtonStates(ThemeManager.CurrentTheme);
+            UpdateCursorButtonStates(ThemeManager.CurrentCursorStyle);
+            UpdateChangedColorStates(ThemeManager.CurrentChangedAccentHex);
+            ApplySliderStyle(ThemeManager.CurrentTheme);
+            SettingsManager.SaveSettings(_settings);
+            SettingsUpdated?.Invoke();
         }
 
         #region Win32 API

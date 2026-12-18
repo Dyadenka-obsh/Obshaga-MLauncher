@@ -99,17 +99,17 @@ namespace LauncherC.Core
         /// <summary>
         /// URL списка изменений самого лаунчера
         /// </summary>
-        public const string LauncherChangelogUrl = "https://raw.githubusercontent.com/Dyadenka-obsh/Obshaga-MLauncher/refs/heads/main/changelog.txt";
+        public const string LauncherChangelogUrl = "https://raw.githubusercontent.com/ktoto3790/Obshaga-MLauncher/refs/heads/main/changelog.txt";
 
         /// <summary>
-        /// Текущая версия форка LauncherC (2.1.1)
+        /// Текущая версия форка LauncherC (3.0.0 OMEGA)
         /// </summary>
-        public const string CurrentVersion = "2.1.1";
+        public const string CurrentVersion = "3.0.0";
 
         /// <summary>
         /// Репозиторий GitHub для проверки обновлений
         /// </summary>
-        public const string GitHubRepo = "Dyadenka-obsh/Obshaga-MLauncher";
+        public const string GitHubRepo = "ktoto3790/Obshaga-MLauncher";
 
         #endregion
 
