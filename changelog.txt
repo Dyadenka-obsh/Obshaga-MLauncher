@@ -1,3 +1,76 @@
+VERSION 3.0.1 - "THUNDER, WEB INSTALLER & AUTO-UPDATE"
+1. Compact One-Click Web Installer (WebInstaller/ApertureSetup.exe — 34 KB):
+   - Zero-dependency Windows bootstrapper that automatically fetches the latest release from GitHub (Dyadenka-obsh/Obshaga-MLauncher), downloads and unpacks the launcher into %LocalAppData%\ApertureLauncher, creates Desktop & Start Menu shortcuts, and launches in 1 click.
+2. Full Automatic Self-Update System:
+   - Automatic update download & installation on startup (AutoInstallUpdates toggle in Settings, enabled by default).
+   - Added manual "🔄 Проверить обновления" button in Settings and `update` command in the APERTURE> terminal CLI.
+3. New ⚡ Thunder Cursor & Unique Click Animations for All 12 Cursors:
+   - Replaced Diamond Sword with the new glowing ⚡ Thunder (`thunder`) cursor pack and electric lightning bolt + plasma sparks click animation.
+   - Added custom click animations for every theme and custom cursor (including animated blue/orange portals on Portal cursor clicks).
+4. Performance & UI Polish:
+   - GPU BitmapCache for blurred backdrops, frozen theme brushes, auto-pause of background animations when minimized/in-game, and batched console logging.
+   - Fixed header & terminal button overlaps, refined dark CheckBox/TextBox styling, and adjusted random Easter egg interval to 1–2 minutes.
+
+VERSION 3.0.0 - "APERTURE OMEGA" (MEGA UPDATE — 28+ MAJOR CHANGES)
+1. Aperture Toolbox Suite (🧰 Инструменты — UI/ToolboxWindow):
+   - Worlds & Backups Manager (BackupManager.cs): view singleplayer saves with sizes, create one-click .zip world & config backups, restore backups, and delete old archives.
+   - Shaders Manager (ResourcePackManager.cs): list shaderpacks, Drag & Drop .zip import, Add/Delete, quick Open Folder.
+   - Resourcepacks Manager: list resourcepacks, Drag & Drop .zip import, Add/Delete, quick Open Folder.
+   - Multi-Account Profiles & Playtime Tracker (ProfileManager.cs): tracks launch counts and real session playtime per account, 1-click account switcher, and live playtime badge on the Profile Card.
+2. Interactive Aperture Protocol Terminal CLI:
+   - Command input bar right below the terminal supporting: help, status, ping, diag, ac, theme <name>, ram <MB>, eco <on/off>, egg, mods, tools, shots, version, cake, clear.
+   - Console log level filter buttons (ВСЕ / MC / SYS / ERR) + real-time log text search.
+   - One-click Diagnostic Bundle Exporter (💾 Экспорт — LogExporterService.cs) saving full system specs, mod list, and terminal log to .log and revealing in Explorer.
+3. Live System Telemetry Footer Bar (SystemTelemetryService.cs):
+   - Real-time system RAM usage (%), free disk space on the Minecraft drive, Eco Mode badge, and keyboard shortcuts reference.
+4. Global Keyboard Shortcuts:
+   - F5 (Refresh), F12 (Screenshots), Ctrl+T (Toolbox), Ctrl+P (Profiles), Ctrl+, (Settings), Ctrl+L (Clear Log), Ctrl+Shift+E (Trigger Easter Egg).
+5. Global Themed Keystroke & Click Audio:
+   - Theme-tailored procedural sounds on every keyboard key press and every button/checkbox click across all windows.
+6. Pressable Cursors for ALL 4 Themes + 2 New Custom Cursor Packs:
+   - Added press-down click cursors for Modern (modern_pressed.cur), Retro 1973 (retro_pressed.cur), New Year (pressable snowflake), and Changed (accent-tinted pressable paw).
+   - Added 2 new custom cursor packs in Settings: Royal Gold (gold) and Matrix Phosphor (matrix) — 8 custom packs total.
+7. Living Backgrounds & Interactive Polish:
+   - Modern Theme: animated floating holographic Aperture Blue particles.
+   - Retro 1973 Theme: subtle moving vintage CRT scanline bar.
+   - Changed Theme: clicking the background makes the running character jump.
+   - Eco Mode (Эко-режим) in Settings to pause background animations for low-power laptops.
+   - Reset Settings to Defaults button in SettingsWindow.
+8. Mods Tab & Server Bar Enhancements:
+   - Batch Enable All (✓) / Disable All (✕) buttons in the Mods tab.
+   - Right-click context menu on every mod (Show in Folder, Copy Name, Delete Mod).
+   - Clickable server IP (obshaga.my-craft.cc) with one-click copy to clipboard.
+9. Expanded Live Random Easter Eggs (8 total):
+   - Added Space Core Flyby (Portal 2) and Enderman Teleporting Eyes!
+
+VERSION 2.2.0 - "LIVING LAB & PRO TOOLS" MAJOR UPDATE
+0. Built-in Anti-Cheat & Soft Scanner (🛡 Античит — Тест на софт, читы и аим):
+   - 4-stage deep security scan: JVM agent injection check (-javaagent / -agentpath), deep JAR archive & bytecode class inspection (AimBot, AimAssist, SilentAim, KillAura, TriggerBot, HitBox Expander, ESP/WallHack, X-Ray, Freecam, Baritone, Meteor, Wurst, LiquidBounce, ThunderHack, Celestial, Nursultan, Doomsday, Vape, etc.), X-Ray resourcepack check, and active Windows process / DLL-injector / AutoClicker detection.
+   - Dedicated Anti-Cheat Scanner window with verification hash code, one-click Cheat Cleanup, Copy Report for Discord admins, and automatic Pre-Launch Guard blocking cheated clients before joining obshaga.my-craft.cc.
+1. Built-in Mods Manager Tab (МОДЫ):
+   - Dedicated Mods tab right next to Pack and Launcher changelogs.
+   - Displays all installed mods (.jar / .jar.disabled) with file sizes, real-time search filter, enabled counter, checkbox toggle + Apply, one-click Add (.jar), Drag & Drop .jar support, and quick Open Folder button.
+2. Built-in Screenshots Gallery (📸 Скриншоты):
+   - Browse Minecraft screenshots with thumbnails and full preview directly inside the launcher.
+   - One-click Copy Image to Clipboard (paste straight into Discord), Open Folder, and Delete.
+3. Live Server Status, Pre-Flight Diagnostics & Crash Analyzer:
+   - Real-time online indicator and player count for obshaga.my-craft.cc above the Play button.
+   - One-click System & Network Diagnostics (🩺 Тест) and Copy Log (📋 Копировать) in the terminal header.
+   - Automatic Minecraft Crash Analyzer: detects OutOfMemoryError, Java version mismatch, OpenGL/driver issues, and mod dependency conflicts on non-zero exit.
+4. Launcher Behavior Settings & Procedural Themed UI Sounds:
+   - Added theme-tailored synthesized UI sound effects (Modern sci-fi, Retro CRT, New Year chime, Changed paw tap) with toggle in Settings.
+   - Added Auto-Join OBSHAGA Server toggle and Minimize Launcher While Playing toggle.
+5. Custom Cursors & Theme Accent Personalization:
+   - Unique cursors for all 4 themes (including pressable Dark Latex Paw in Changed that dynamically tints to match the chosen Changed accent color).
+   - Added 6 selectable custom cursor packs in Settings (Portal Orange, Emerald Neon, Crimson Red, Amethyst Crystal, Minecraft Diamond Sword, Cyber Pink).
+   - Added 7-color accent palette for the Changed theme.
+6. Living Animated Backdrops & Random Easter Eggs:
+   - Modern: dedicated logo_m.png banner + softly blurred modernist geometric backdrop.
+   - Retro 1973: softly blurred vintage 1973 Moscow backdrop with warm sepia CRT vignette.
+   - New Year: 3-layer parallax snowfall with wind gusts & rotating crystal flakes, interactive snowdrifts (25% stick chance on UI contact), autonomous snowplow trucks, cursor snow reaction toggle, distant cozy cabin with glowing window, rising chimney smoke, twinkling tree, top garland, and live New Year date & countdown banner.
+   - Changed: endless scrolling laboratory corridor with a 7-part articulated running character (realistic biomechanical arms, legs, head bob, wagging tail, squash & stretch).
+   - Live Random Easter Eggs (1-10 min interval, Ctrl+Shift+E to test): Portal Companion Cube, Peeking Creeper, Portal Cake, New Year Fireworks, 1973 CRT Glitch + Cave Johnson quotes, and Changed Runner Super-Jump.
+
 VERSION 2.1.1 - "PART II"
 1. Added Changed Theme (Dark Latex Lab):
    - Deep dark latex palette with crisp white contrast accents, custom ChangedSliderStyle thumb, compact edge dripping decor, and latex-dripping buttons.
