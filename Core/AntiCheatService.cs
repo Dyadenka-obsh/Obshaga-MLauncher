@@ -52,18 +52,65 @@ namespace LauncherC.Core
     /// </summary>
     public static class AntiCheatService
     {
-        // Известные чит-клиенты, гост-софт и читерские моды (по имени файла / modId / пакету)
+        // Белый список самых популярных легитимных модов с Modrinth и CurseForge (1.21.1 / NeoForge / Fabric)
+        // и модов сборки OBSHAGA: для них отключаются эвристические проверки имён, но сохраняется проверка
+        // на реальные пакеты чит-клиентов внутри .jar (защита от переименования чита под популярный мод).
+        private static readonly string[] TrustedModPrefixes =
+        {
+            // Modrinth Top 100 & оптимизация / библиотеки
+            "fabric-api", "forgified-fabric-api", "sodium", "iris", "oculus", "embeddium",
+            "entityculling", "moreculling", "cloth-config", "ferritecore", "ferrite-core",
+            "modmenu", "lithium", "immediatelyfast", "yet_another_config_lib", "yacl",
+            "fabric-language-kotlin", "kotlinforforge", "kotlin-for-forge",
+            "xaeros_minimap", "xaeros-minimap", "xaerosworldmap", "xaeros-world-map",
+            "entity_texture_features", "entitytexturefeatures", "entity_model_features", "entity-model-features",
+            "veinminer", "architectury", "appleskin", "notenoughanimations", "not-enough-animations",
+            "reeses-sodium-options", "jei", "emi", "rei", "roughlyenoughitems",
+            "skinlayers3d", "3dskinlayers", "modernfix", "continuity", "geckolib",
+            "voicechat", "simple-voice-chat", "plasmovoice", "placeholder-api",
+            "jade", "wthit", "theoneprobe", "zoomify", "dynamic-fps", "dynamicfps",
+            "forgeconfigapiport", "collective", "fancymenu", "puzzleslib", "konkrete",
+            "mousetweaks", "mouse-tweaks", "balm", "lambdynamiclights", "nochatreports", "no-chat-reports",
+            "sound-physics", "sound_physics", "creativecore", "melody", "chat_heads", "chat-heads",
+            "owo-lib", "badoptimizations", "essential", "bookshelf", "krypton", "fzzy_config",
+            "indium", "languagereload", "terrablender", "moonlight", "clumps", "searchables",
+            "controlling", "c2me", "inventoryprofilesnext", "shulkerboxtooltip", "ambientsounds",
+            "presencefootsteps", "enchdesc", "enchantment-descriptions", "debugify", "malilib",
+            "biomesoplenty", "biomes-o-plenty", "distanthorizons", "memoryleakfix", "iceberg",
+            "resourcefullib", "patchouli", "yungsapi", "libipn", "cobblemon", "betterf3",
+            "supermartijn642", "cherishedworlds", "curios", "modelfix", "tacz", "timeless-and-classics",
+            "coroutil", "midnightlib", "packetfixer", "visuality", "cubes-without-borders",
+            "morechathistory", "euphoriapatcher", "supplementaries", "rrls", "player-animation-lib",
+            "playeranimator", "litematica", "waystones", "carryon", "carry-on",
+            // CurseForge Top 1.21.1 / NeoForge & OBSHAGA
+            "create", "railways", "steam_rails", "flywheel", "mekanism", "appliedenergistics2", "ae2",
+            "sophisticatedcore", "sophisticatedbackpacks", "sophisticatedstorage",
+            "ars_nouveau", "irons_spellbooks", "alexsmobs", "born_in_chaos", "farmersdelight",
+            "quark", "zeta", "botania", "twilightforest", "iceandfire", "journeymap",
+            "minecolonies", "domum_ornamentum", "structurize", "multipiston", "blockui",
+            "changed", "superbwarfare", "botarium", "ad_astra", "thermal", "cofh_core",
+            "immersiveengineering", "enderio", "mysticalagriculture", "cucumber", "lootr",
+            "ftb-", "ftblibrary", "ftbchunks", "ftbteams", "ftbquests", "customskinloader",
+            "spark", "canary", "radium", "starlight", "smoothboot", "lazydfu",
+            "corpse", "gravestone", "comforts", "naturescompass", "explorerscompass",
+            "travelersbackpack", "ironchest", "storagedrawers", "tconstruct", "mantle",
+            "biomeswevegone", "terralith", "incendium", "nullscape", "dungeons_and_taverns",
+            "cataclysm", "citadel", "lionfishapi", "azurelib", "framework", "mrcrayfish",
+            "valkyrienskies", "eureka", "clockwork", "copycats", "sliceanddice"
+        };
+
+        // Известные чит-клиенты, гост-софт и читерские моды (точные токены без ложных срабатываний)
         private static readonly string[] KnownCheatClients =
         {
             "wurst", "meteor-client", "meteorclient", "meteordev", "aristois",
-            "liquidbounce", "ccbluex", "thunderhack", "catlean", "expensive",
-            "celestial", "nursultan", "akrien", "wexside", "deadcode",
-            "doomsday", "vape", "slinky", "rusherhack", "boze",
-            "bleachhack", "kami", "salhack", "earthhack", "phobos",
-            "baritone", "cabaletta", "seedcracker", "forgehax", "inertia",
-            "impactclient", "futureclient", "lambda-client", "konas",
+            "liquidbounce", "ccbluex", "thunderhack", "catlean", "expensiveclient",
+            "celestialclient", "celestialrecode", "nursultan", "akrien", "wexside", "deadcode",
+            "doomsday", "vapeclient", "vapev4", "slinky", "rusherhack", "bozeclient",
+            "bleachhack", "kamiblue", "salhack", "earthhack", "phobosclient",
+            "baritone", "cabaletta", "seedcracker", "forgehax", "inertiaclient",
+            "impactclient", "futureclient", "lambda-client", "konasclient",
             "wildclient", "eternityclient", "entropyclient", "karmaclient",
-            "prestigehack", "flauncher-cheat", "cortexclient", " GrimClient"
+            "prestigehack", "flauncher-cheat", "cortexclient", "grimclient"
         };
 
         // Точные сигнатуры чит-модулей (аим, киллаура, хитбоксы, ВХ/ESP, X-Ray и т.д.) внутри классов/названий модов.
@@ -220,12 +267,13 @@ namespace LauncherC.Core
                 string fileName = Path.GetFileName(file);
                 string lowerName = fileName.ToLowerInvariant();
                 string normalizedName = NormalizeAlphaNum(lowerName);
+                bool isTrustedMod = IsTrustedLegitimateMod(lowerName);
 
-                // 2.1 Проверка по названию файла
-                string? matchedReason = MatchCheatNameOrModule(lowerName, normalizedName);
+                // 2.1 Проверка по названию файла (пропускаем для популярных модов из белого списка)
+                string? matchedReason = isTrustedMod ? null : MatchCheatNameOrModule(lowerName, normalizedName);
 
                 // 2.2 Проверка на моды увеличения хитбоксов (например, hitbox-1.21.jar, BushHitbox и т.п.)
-                if (matchedReason == null &&
+                if (!isTrustedMod && matchedReason == null &&
                     (lowerName.StartsWith("hitbox", StringComparison.OrdinalIgnoreCase) ||
                      lowerName.Contains("hitbox_", StringComparison.OrdinalIgnoreCase) ||
                      lowerName.Contains("hitbox-", StringComparison.OrdinalIgnoreCase)))
@@ -233,10 +281,10 @@ namespace LauncherC.Core
                     matchedReason = "HitBox Cheat (мод на изменение/расширение хитбоксов)";
                 }
 
-                // 2.3 Глубокое сканирование содержимого JAR-архива (классы и метаданные)
+                // 2.3 Глубокое сканирование содержимого JAR-архива (для доверенных модов проверяются только строгие пакеты чит-клиентов)
                 if (matchedReason == null)
                 {
-                    matchedReason = InspectJarArchive(file);
+                    matchedReason = InspectJarArchive(file, strictPackagesOnly: isTrustedMod);
                 }
 
                 if (matchedReason != null)
@@ -278,7 +326,24 @@ namespace LauncherC.Core
             return null;
         }
 
-        private static string? InspectJarArchive(string jarPath)
+        private static bool IsTrustedLegitimateMod(string lowerFileName)
+        {
+            foreach (var prefix in TrustedModPrefixes)
+            {
+                if (lowerFileName.StartsWith(prefix, StringComparison.Ordinal))
+                {
+                    if (lowerFileName.Length == prefix.Length) return true;
+                    char next = lowerFileName[prefix.Length];
+                    if (next == '-' || next == '_' || next == '+' || next == '.' || char.IsDigit(next))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private static string? InspectJarArchive(string jarPath, bool strictPackagesOnly = false)
         {
             try
             {
@@ -295,7 +360,7 @@ namespace LauncherC.Core
                     {
                         if (++classChecked > 4500) break; // Защита от гигантских легитимных библиотек
 
-                        // Явные пакеты известных читов
+                        // Явные пакеты известных чит-клиентов и чит-модов (100% точность, без ложных срабатываний)
                         if (lower.StartsWith("meteordev/", StringComparison.Ordinal) ||
                             lower.StartsWith("net/wurstclient/", StringComparison.Ordinal) ||
                             lower.StartsWith("net/ccbluex/liquidbounce/", StringComparison.Ordinal) ||
@@ -303,10 +368,25 @@ namespace LauncherC.Core
                             lower.StartsWith("baritone/", StringComparison.Ordinal) ||
                             lower.StartsWith("cabaletta/", StringComparison.Ordinal) ||
                             lower.StartsWith("kaptainwutax/seedcracker", StringComparison.Ordinal) ||
-                            lower.StartsWith("net/xolt/freecam/", StringComparison.Ordinal))
+                            lower.StartsWith("net/xolt/freecam/", StringComparison.Ordinal) ||
+                            lower.StartsWith("me/earth/earthhack/", StringComparison.Ordinal) ||
+                            lower.StartsWith("org/rusherhack/", StringComparison.Ordinal) ||
+                            lower.StartsWith("net/futureclient/", StringComparison.Ordinal) ||
+                            lower.StartsWith("me/deftware/aristois/", StringComparison.Ordinal) ||
+                            lower.StartsWith("com/bozeclient/", StringComparison.Ordinal) ||
+                            lower.StartsWith("org/bleachhack/", StringComparison.Ordinal) ||
+                            lower.StartsWith("me/zeroeightsix/kami/", StringComparison.Ordinal) ||
+                            lower.StartsWith("wtf/expensive/", StringComparison.Ordinal) ||
+                            lower.StartsWith("im/expensive/", StringComparison.Ordinal) ||
+                            lower.StartsWith("ru/nursultan/", StringComparison.Ordinal) ||
+                            lower.StartsWith("org/celestial/", StringComparison.Ordinal) ||
+                            lower.StartsWith("ru/catlean/", StringComparison.Ordinal) ||
+                            lower.StartsWith("pro/mikey/xray/", StringComparison.Ordinal))
                         {
                             return $"Сигнатура чит-класса ({fullName})";
                         }
+
+                        if (strictPackagesOnly) continue;
 
                         // Проверяем имя самого класса (без пути) на явные чит-модули (KillAura, AimBot, AimAssist, TriggerBot, ChestESP, XRay)
                         int slash = lower.LastIndexOf('/');
@@ -315,6 +395,18 @@ namespace LauncherC.Core
 
                         foreach (var (token, label) in CheatModuleSignatures)
                         {
+                            // Исключаем легитимные compat/mixin/config-классы интеграции (например, Create: Steam 'n' Rails, Simple Voice Chat)
+                            if (token == "freecam" &&
+                                (lower.Contains("/compat/", StringComparison.Ordinal) ||
+                                 lower.Contains("/integration/", StringComparison.Ordinal) ||
+                                 normClass.Contains("mixin", StringComparison.Ordinal) ||
+                                 normClass.Contains("compat", StringComparison.Ordinal) ||
+                                 normClass.Contains("mode", StringComparison.Ordinal) ||
+                                 normClass.Contains("util", StringComparison.Ordinal)))
+                            {
+                                continue;
+                            }
+
                             if (normClass.Equals(token, StringComparison.Ordinal) ||
                                 normClass.EndsWith(token, StringComparison.Ordinal) ||
                                 normClass.StartsWith(token, StringComparison.Ordinal))
