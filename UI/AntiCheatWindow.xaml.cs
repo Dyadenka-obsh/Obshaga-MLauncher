@@ -14,6 +14,7 @@ namespace LauncherC.UI
     {
         private readonly LauncherSettings _settings;
         private readonly Action<string>? _externalLog;
+        private readonly LocalizationManager _loc = LocalizationManager.Instance;
         private AntiCheatReport? _lastReport;
         private bool _isScanning;
 
@@ -24,6 +25,7 @@ namespace LauncherC.UI
             InitializeComponent();
             _settings = settings;
             _externalLog = externalLog;
+            ApplyLocalization();
 
             PreviewMouseLeftButtonDown += (_, _) =>
             {
@@ -38,6 +40,17 @@ namespace LauncherC.UI
             {
                 if (Mouse.OverrideCursor != null) Mouse.OverrideCursor = null;
             };
+        }
+
+        private void ApplyLocalization()
+        {
+            Title = _loc["ac_window_title"];
+            LblAcTitle.Text = _loc["ac_header_title"];
+            TxtVerdictTitle.Text = _loc["ac_init_title"];
+            TxtVerdictSub.Text = _loc["ac_init_sub"];
+            BtnRescan.Content = _loc["ac_btn_rescan"];
+            BtnCleanCheats.Content = _loc["ac_btn_clean"];
+            BtnCopyReport.Content = _loc["ac_btn_copy"];
         }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -75,7 +88,7 @@ namespace LauncherC.UI
             ScanProgress.Value = 5;
 
             BorderVerdict.SetResourceReference(Border.BorderBrushProperty, "BrushAccent");
-            TxtVerdictTitle.Text = "🔍 Выполняется сканирование на читы, софт и аим...";
+            TxtVerdictTitle.Text = _loc["ac_scanning_title"];
             TxtVerdictTitle.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
 
             var progress = new Progress<(double Percent, string Stage)>(p =>
@@ -100,24 +113,24 @@ namespace LauncherC.UI
             ResultsPanel.Children.Clear();
             ScanProgress.Visibility = Visibility.Collapsed;
 
-            TxtVerdictSub.Text = $"Модов: {report.ScannedMods} • Ресурспаков: {report.ScannedResourcePacks} • Процессов: {report.ScannedProcesses} • Код: {report.VerificationHash}";
+            TxtVerdictSub.Text = _loc.Get("ac_summary", report.ScannedMods, report.ScannedResourcePacks, report.ScannedProcesses, report.VerificationHash);
 
             if (report.HasCritical)
             {
                 BorderVerdict.BorderBrush = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
-                TxtVerdictTitle.Text = $"⛔ ОБНАРУЖЕН ЗАПРЕЩЁННЫЙ СОФТ / ЧИТЫ ({report.Findings.Count})";
+                TxtVerdictTitle.Text = _loc.Get("ac_verdict_critical", report.Findings.Count);
                 TxtVerdictTitle.Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71));
             }
             else if (report.HasWarnings)
             {
                 BorderVerdict.BorderBrush = new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B));
-                TxtVerdictTitle.Text = $"⚠ ОБНАРУЖЕНЫ ПОДОЗРИТЕЛЬНЫЕ ЭЛЕМЕНТЫ ({report.Findings.Count})";
+                TxtVerdictTitle.Text = _loc.Get("ac_verdict_warnings", report.Findings.Count);
                 TxtVerdictTitle.Foreground = new SolidColorBrush(Color.FromRgb(0xFB, 0xBF, 0x24));
             }
             else
             {
                 BorderVerdict.BorderBrush = new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E));
-                TxtVerdictTitle.Text = "✓ ЧИСТО — СОФТ, ЧИТЫ И АИМ НЕ ОБНАРУЖЕНЫ";
+                TxtVerdictTitle.Text = _loc["ac_verdict_clean"];
                 TxtVerdictTitle.Foreground = new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80));
             }
 
@@ -127,10 +140,10 @@ namespace LauncherC.UI
 
             if (report.Findings.Count == 0)
             {
-                AddCheckRow("✓ Параметры JVM и Java-агенты", "Инъекции -javaagent / -agentpath не обнаружены.", Color.FromRgb(0x4A, 0xDE, 0x80));
-                AddCheckRow("✓ Глубокий анализ JAR-модов (Софт / Aim / KillAura / HitBox / ESP)", $"Проверено архивов модов: {report.ScannedMods}. Запрещённых классов не найдено.", Color.FromRgb(0x4A, 0xDE, 0x80));
-                AddCheckRow("✓ Ресурспаки и директория клиента (X-Ray)", $"Проверено пакетов: {report.ScannedResourcePacks}. Следов X-Ray и чит-клиентов нет.", Color.FromRgb(0x4A, 0xDE, 0x80));
-                AddCheckRow("✓ Оперативная память и процессы (Инжекторы / Автокликеры)", $"Проверено процессов: {report.ScannedProcesses}. Сторонний софт не активен.", Color.FromRgb(0x4A, 0xDE, 0x80));
+                AddCheckRow(_loc["ac_check_jvm_title"], _loc["ac_check_jvm_ok"], Color.FromRgb(0x4A, 0xDE, 0x80));
+                AddCheckRow(_loc["ac_check_mods_title"], _loc.Get("ac_check_mods_ok", report.ScannedMods), Color.FromRgb(0x4A, 0xDE, 0x80));
+                AddCheckRow(_loc["ac_check_rp_title"], _loc.Get("ac_check_rp_ok", report.ScannedResourcePacks), Color.FromRgb(0x4A, 0xDE, 0x80));
+                AddCheckRow(_loc["ac_check_proc_title"], _loc.Get("ac_check_proc_ok", report.ScannedProcesses), Color.FromRgb(0x4A, 0xDE, 0x80));
             }
             else
             {
@@ -145,8 +158,8 @@ namespace LauncherC.UI
             }
 
             _externalLog?.Invoke(report.IsClean
-                ? $"[ANTICHEAT] Проверка пройдена: ЧИСТО (модов: {report.ScannedMods}, код: {report.VerificationHash})."
-                : $"[ANTICHEAT] Обнаружено нарушений/предупреждений: {report.Findings.Count} (код: {report.VerificationHash}).");
+                ? _loc.Get("ac_log_clean", report.ScannedMods, report.VerificationHash)
+                : _loc.Get("ac_log_found", report.Findings.Count, report.VerificationHash));
         }
 
         private void AddCheckRow(string title, string details, Color indicatorColor)
@@ -197,7 +210,7 @@ namespace LauncherC.UI
 
             int removed = AntiCheatService.CleanupFindings(_lastReport, _settings, _externalLog);
             ModsCleaned?.Invoke();
-            TxtStatusHint.Text = $"🧹 Очищено объектов: {removed}";
+            TxtStatusHint.Text = _loc.Get("ac_cleaned_hint", removed);
             await RunScanAsync();
         }
 
@@ -208,7 +221,7 @@ namespace LauncherC.UI
             try
             {
                 Clipboard.SetText(AntiCheatService.FormatTextReport(_lastReport));
-                TxtStatusHint.Text = "✓ Отчёт скопирован!";
+                TxtStatusHint.Text = _loc["ac_copied_hint"];
             }
             catch { }
         }

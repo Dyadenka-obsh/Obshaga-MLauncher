@@ -15,12 +15,14 @@ namespace LauncherC.UI
     public partial class ScreenshotsWindow : Window
     {
         private readonly string _screenshotsDir;
+        private readonly LocalizationManager _loc = LocalizationManager.Instance;
         private string? _selectedPath;
 
         public ScreenshotsWindow(string minecraftDir)
         {
             InitializeComponent();
             _screenshotsDir = Path.Combine(minecraftDir, "screenshots");
+            ApplyLocalization();
 
             PreviewMouseLeftButtonDown += (_, _) =>
             {
@@ -37,6 +39,16 @@ namespace LauncherC.UI
             };
 
             LoadScreenshots();
+        }
+
+        private void ApplyLocalization()
+        {
+            Title = _loc["shots_window_title"];
+            LblGalleryTitle.Text = _loc["shots_header_title"];
+            TxtEmpty.Text = _loc["shots_empty"];
+            BtnCopyImage.Content = _loc["shots_btn_copy"];
+            BtnOpenFolder.Content = _loc["shots_btn_open_folder"];
+            BtnDelete.Content = _loc["shots_btn_delete"];
         }
 
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -175,11 +187,11 @@ namespace LauncherC.UI
             {
                 var full = LoadBitmapNoLock(_selectedPath, decodeWidth: 0);
                 Clipboard.SetImage(full);
-                TxtFeedback.Text = "✓ Скопировано в буфер!";
+                TxtFeedback.Text = _loc["shots_copied"];
             }
             catch (Exception ex)
             {
-                TxtFeedback.Text = $"Ошибка: {ex.Message}";
+                TxtFeedback.Text = _loc.Get("shots_error", ex.Message);
             }
         }
 
@@ -196,8 +208,8 @@ namespace LauncherC.UI
             SoundEffectService.PlayThemeClick();
 
             var res = MessageBox.Show(this,
-                $"Удалить скриншот {Path.GetFileName(_selectedPath)}?",
-                "Удаление",
+                _loc.Get("shots_delete_confirm", Path.GetFileName(_selectedPath)),
+                _loc["shots_delete_title"],
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
@@ -207,11 +219,11 @@ namespace LauncherC.UI
                 {
                     File.Delete(_selectedPath);
                     LoadScreenshots();
-                    TxtFeedback.Text = "🗑 Скриншот удалён";
+                    TxtFeedback.Text = _loc["shots_deleted"];
                 }
                 catch (Exception ex)
                 {
-                    TxtFeedback.Text = $"Ошибка: {ex.Message}";
+                    TxtFeedback.Text = _loc.Get("shots_error", ex.Message);
                 }
             }
         }

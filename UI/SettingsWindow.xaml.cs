@@ -257,6 +257,8 @@ namespace LauncherC.UI
             ChkAutoJoinServer.Content = _loc["opt_auto_join"];
             ChkHideOnLaunch.Content = _loc["opt_hide_on_launch"];
             ChkEcoMode.Content = _loc["opt_eco_mode"];
+            ChkAutoUpdate.Content = _loc["opt_auto_update"];
+            BtnCheckUpdates.Content = _loc["btn_check_updates"];
             BtnResetSettings.Content = _loc["btn_reset_settings"];
 
             LblGameDir.Text = _loc["game_dir_label"];
@@ -269,10 +271,13 @@ namespace LauncherC.UI
 
             LblCustomJava.Text = _loc["custom_java_label"];
             BtnBrowseJava.Content = _loc["custom_java_browse"];
+            LblCustomJavaHint.Text = _loc["custom_java_hint"];
 
             LblJvmArgs.Text = _loc["jvm_args_label"];
             BtnDefaultJvmArgs.Content = _loc["jvm_args_default"];
             LblJvmArgsHint.Text = _loc["jvm_args_hint"];
+
+            LblFilesCommunity.Text = _loc["files_community_label"];
 
             BtnOpenGameDir.Content = "📁 " + _loc["open_game_dir"];
             BtnOpenMods.Content = "📦 " + _loc["open_mods"];
@@ -317,24 +322,24 @@ namespace LauncherC.UI
         private async void BtnCheckUpdates_Click(object sender, RoutedEventArgs e)
         {
             BtnCheckUpdates.IsEnabled = false;
-            TxtUpdateCheckStatus.Text = "Проверка GitHub...";
+            TxtUpdateCheckStatus.Text = _loc["update_check_progress"];
             try
             {
                 var result = await UpdateChecker.CheckForUpdatesAsync();
                 if (result.HasUpdate && !string.IsNullOrEmpty(result.ReleaseUrl))
                 {
-                    TxtUpdateCheckStatus.Text = $"Доступна версия {result.LatestVersion}!";
+                    TxtUpdateCheckStatus.Text = _loc.Get("update_check_found", result.LatestVersion ?? "");
                     var dlg = new UpdateDialog(result, autoStart: ChkAutoUpdate.IsChecked == true) { Owner = this };
                     dlg.ShowDialog();
                 }
                 else
                 {
-                    TxtUpdateCheckStatus.Text = $"Актуальная версия (v{Config.CurrentVersion})";
+                    TxtUpdateCheckStatus.Text = _loc.Get("update_check_latest", Config.CurrentVersion);
                 }
             }
             catch
             {
-                TxtUpdateCheckStatus.Text = "Ошибка подключения к GitHub";
+                TxtUpdateCheckStatus.Text = _loc["update_check_error"];
             }
             finally
             {

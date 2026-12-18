@@ -2804,15 +2804,23 @@ namespace LauncherC
         {
             LblProjectBadge.Text = _loc["header_project"];
             LblNickname.Text = _loc["nickname"];
+            LblTerminalTitle.Text = _loc["terminal_title"];
             BtnLang.Content = "🌐 " + _loc.CurrentLanguage.ToUpperInvariant();
             BtnToolbox.ToolTip = _loc["btn_toolbox"] + " (Ctrl+T)";
             BtnScreenshots.ToolTip = _loc["btn_screenshots"] + " (F12)";
             BtnSettings.Content = _loc.CurrentLanguage == "en" ? "⚙ Settings" : (_loc.CurrentLanguage == "uk" ? "⚙ Налаштування" : "⚙ Настройки");
             BtnAntiCheat.Content = _loc["btn_anticheat"];
+            BtnAntiCheat.ToolTip = _loc["btn_anticheat_tip"];
             BtnDiagnostics.Content = _loc["btn_diag"];
+            BtnDiagnostics.ToolTip = _loc["btn_diag_tip"];
             BtnExportLog.ToolTip = _loc["btn_export_log"];
             BtnCopyLog.ToolTip = _loc["btn_copy_log"];
             BtnClearLog.ToolTip = _loc["log_clear"] + " (Ctrl+L)";
+
+            BtnLogAll.Content = _loc["log_filter_all"];
+            TxtLogSearchHint.Text = _loc["log_search_hint"];
+            TxtTerminalCmdHint.Text = _loc["terminal_cmd_hint"];
+            BtnQuickProfiles.ToolTip = _loc["btn_profiles_tip"];
 
             BtnTabPack.Content = "📦 " + _loc["tab_pack"];
             BtnTabLauncher.Content = "🚀 " + _loc["tab_launcher"];
@@ -2821,6 +2829,9 @@ namespace LauncherC
             BtnAddMod.Content = _loc["mods_add"];
             BtnOpenModsTab.Content = _loc["mods_folder"];
             TxtModsEmpty.Text = _loc["mods_empty"];
+            TxtModSearchHint.Text = _loc["mods_search_hint"];
+            BtnModsAllOn.ToolTip = _loc["mods_all_on"];
+            BtnModsAllOff.ToolTip = _loc["mods_all_off"];
 
             ChkAutoScroll.Content = _loc["log_autoscroll"];
 

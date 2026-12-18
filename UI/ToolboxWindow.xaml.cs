@@ -15,6 +15,7 @@ namespace LauncherC.UI
     {
         private readonly string _mcDir;
         private readonly Action<string>? _log;
+        private readonly LocalizationManager _loc = LocalizationManager.Instance;
         private string _activeTab = "worlds";
 
         public event Action<SavedAccountProfile>? ProfileSelected;
@@ -24,6 +25,7 @@ namespace LauncherC.UI
             InitializeComponent();
             _mcDir = minecraftDir;
             _log = log;
+            ApplyLocalization();
 
             PreviewMouseLeftButtonDown += (_, _) =>
             {
@@ -40,6 +42,33 @@ namespace LauncherC.UI
             };
 
             SwitchTab(initialTab);
+        }
+
+        private void ApplyLocalization()
+        {
+            Title = _loc["tb_window_title"];
+            LblToolboxTitle.Text = _loc["tb_header_title"];
+            TabWorlds.Content = _loc["tb_tab_worlds"];
+            TabShaders.Content = _loc["tb_tab_shaders"];
+            TabResourcePacks.Content = _loc["tb_tab_packs"];
+            TabProfiles.Content = _loc["tb_tab_profiles"];
+
+            LblWorldsHeader.Text = _loc["tb_worlds_header"];
+            BtnBackupConfigs.Content = _loc["tb_btn_backup_cfg"];
+            LblBackupsHeader.Text = _loc["tb_backups_header"];
+            BtnOpenBackupsDir.Content = _loc["tb_btn_open_backups"];
+
+            LblShadersHeader.Text = _loc["tb_shaders_header"];
+            BtnAddShader.Content = _loc["tb_btn_add_zip"];
+            BtnOpenShadersDir.Content = _loc["tb_btn_folder"];
+
+            LblResourcePacksHeader.Text = _loc["tb_packs_header"];
+            BtnAddResourcePack.Content = _loc["tb_btn_add_zip"];
+            BtnOpenResourcePacksDir.Content = _loc["tb_btn_folder"];
+
+            LblProfilesHeader.Text = _loc["tb_profiles_header"];
+            TxtStatus.Text = _loc["tb_status_ready"];
+            BtnClose.Content = _loc["tb_btn_close"];
         }
 
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -94,7 +123,7 @@ namespace LauncherC.UI
             var worlds = BackupManager.ListWorlds(_mcDir);
             if (worlds.Count == 0)
             {
-                WorldsListPanel.Children.Add(MakeHint("Одиночных миров в папке saves/ пока нет."));
+                WorldsListPanel.Children.Add(MakeHint(_loc["tb_worlds_empty"]));
             }
             else
             {
@@ -104,7 +133,7 @@ namespace LauncherC.UI
                     var dp = new DockPanel();
                     var btnBackup = new Button
                     {
-                        Content = "💾 Бэкап",
+                        Content = _loc["tb_btn_backup"],
                         Style = (Style)FindResource("ToolBtn"),
                         Padding = new Thickness(9, 4, 9, 4),
                         FontSize = 11
@@ -113,17 +142,17 @@ namespace LauncherC.UI
                     btnBackup.Click += async (_, _) =>
                     {
                         btnBackup.IsEnabled = false;
-                        TxtStatus.Text = $"Архивация мира {w.Name}...";
+                        TxtStatus.Text = _loc.Get("tb_archiving_world", w.Name);
                         try
                         {
                             string zip = await BackupManager.CreateWorldBackupAsync(_mcDir, w.FullPath);
-                            TxtStatus.Text = $"✓ Бэкап создан: {Path.GetFileName(zip)}";
-                            _log?.Invoke($"[BACKUP] Создан бэкап мира '{w.Name}': {Path.GetFileName(zip)}");
+                            TxtStatus.Text = _loc.Get("tb_backup_created", Path.GetFileName(zip));
+                            _log?.Invoke($"[BACKUP] {w.Name}: {Path.GetFileName(zip)}");
                             LoadWorldsAndBackups();
                         }
                         catch (Exception ex)
                         {
-                            TxtStatus.Text = $"Ошибка: {ex.Message}";
+                            TxtStatus.Text = _loc.Get("shots_error", ex.Message);
                             btnBackup.IsEnabled = true;
                         }
                     };
@@ -144,7 +173,7 @@ namespace LauncherC.UI
             var backups = BackupManager.ListBackups(_mcDir);
             if (backups.Count == 0)
             {
-                BackupsListPanel.Children.Add(MakeHint("Резервных копий пока нет."));
+                BackupsListPanel.Children.Add(MakeHint(_loc["tb_backups_empty"]));
             }
             else
             {
@@ -157,15 +186,15 @@ namespace LauncherC.UI
 
                     if (b.FileName.StartsWith("world_", StringComparison.OrdinalIgnoreCase))
                     {
-                        var btnRestore = new Button { Content = "♻ Восстановить", Style = (Style)FindResource("ToolBtn"), Padding = new Thickness(8, 3, 8, 3), FontSize = 11, Margin = new Thickness(0, 0, 5, 0) };
+                        var btnRestore = new Button { Content = _loc["tb_btn_restore"], Style = (Style)FindResource("ToolBtn"), Padding = new Thickness(8, 3, 8, 3), FontSize = 11, Margin = new Thickness(0, 0, 5, 0) };
                         btnRestore.Click += async (_, _) =>
                         {
-                            var confirm = MessageBox.Show(this, $"Восстановить мир из архива {b.FileName}?\nТекущие файлы этого мира будут перезаписаны.", "Восстановление", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                            var confirm = MessageBox.Show(this, _loc.Get("tb_restore_confirm", b.FileName), _loc["tb_restore_title"], MessageBoxButton.YesNo, MessageBoxImage.Question);
                             if (confirm == MessageBoxResult.Yes)
                             {
                                 await BackupManager.RestoreWorldBackupAsync(_mcDir, b.FullPath);
-                                TxtStatus.Text = $"✓ Восстановлено: {b.FileName}";
-                                _log?.Invoke($"[BACKUP] Восстановлен архив: {b.FileName}");
+                                TxtStatus.Text = _loc.Get("tb_restored", b.FileName);
+                                _log?.Invoke($"[BACKUP] Restored: {b.FileName}");
                                 LoadWorldsAndBackups();
                             }
                         };
@@ -175,7 +204,7 @@ namespace LauncherC.UI
                     var btnDel = new Button { Content = "🗑", Style = (Style)FindResource("ToolBtn"), Padding = new Thickness(8, 3, 8, 3), FontSize = 11, Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0x6B, 0x7A)) };
                     btnDel.Click += (_, _) =>
                     {
-                        try { File.Delete(b.FullPath); LoadWorldsAndBackups(); TxtStatus.Text = $"Удалён: {b.FileName}"; } catch { }
+                        try { File.Delete(b.FullPath); LoadWorldsAndBackups(); TxtStatus.Text = _loc.Get("tb_deleted", b.FileName); } catch { }
                     };
                     actions.Children.Add(btnDel);
                     dp.Children.Add(actions);
@@ -194,17 +223,17 @@ namespace LauncherC.UI
 
         private async void BtnBackupConfigs_Click(object sender, RoutedEventArgs e)
         {
-            TxtStatus.Text = "Архивация options.txt и config/...";
+            TxtStatus.Text = _loc["tb_archiving_cfg"];
             try
             {
                 string zip = await BackupManager.CreateConfigBackupAsync(_mcDir);
-                TxtStatus.Text = $"✓ Бэкап конфигов готов: {Path.GetFileName(zip)}";
-                _log?.Invoke($"[BACKUP] Создан бэкап конфигов: {Path.GetFileName(zip)}");
+                TxtStatus.Text = _loc.Get("tb_cfg_backup_done", Path.GetFileName(zip));
+                _log?.Invoke($"[BACKUP] Config: {Path.GetFileName(zip)}");
                 LoadWorldsAndBackups();
             }
             catch (Exception ex)
             {
-                TxtStatus.Text = $"Ошибка: {ex.Message}";
+                TxtStatus.Text = _loc.Get("shots_error", ex.Message);
             }
         }
 
@@ -221,9 +250,7 @@ namespace LauncherC.UI
             var packs = ResourcePackManager.ListPacks(_mcDir, shaders);
             if (packs.Count == 0)
             {
-                panel.Children.Add(MakeHint(shaders
-                    ? "Шейдеры не найдены. Перетащите .zip сюда или нажмите «+ Добавить .zip»."
-                    : "Ресурспаки не найдены. Перетащите .zip сюда или нажмите «+ Добавить .zip»."));
+                panel.Children.Add(MakeHint(shaders ? _loc["tb_shaders_empty"] : _loc["tb_packs_empty"]));
                 return;
             }
 
@@ -235,16 +262,16 @@ namespace LauncherC.UI
                 DockPanel.SetDock(btnDel, Dock.Right);
                 btnDel.Click += (_, _) =>
                 {
-                    if (MessageBox.Show(this, $"Удалить {p.Name}?", "Удаление", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                    if (MessageBox.Show(this, _loc.Get("tb_delete_pack_confirm", p.Name), _loc["shots_delete_title"], MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                     {
-                        try { ResourcePackManager.DeletePack(p); LoadPacks(shaders); TxtStatus.Text = $"Удалён: {p.Name}"; } catch { }
+                        try { ResourcePackManager.DeletePack(p); LoadPacks(shaders); TxtStatus.Text = _loc.Get("tb_deleted", p.Name); } catch { }
                     }
                 };
                 dp.Children.Add(btnDel);
 
                 var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 sp.Children.Add(new TextBlock { Text = (shaders ? "✨ " : "🎨 ") + p.Name, FontWeight = FontWeights.SemiBold, FontSize = 12 });
-                var sub = new TextBlock { Text = p.IsDirectory ? $"Папка • {p.Modified:dd.MM.yyyy}" : $"{BackupManager.FormatBytes(p.SizeBytes)} • {p.Modified:dd.MM.yyyy}", FontSize = 10.5, Opacity = 0.7 };
+                var sub = new TextBlock { Text = p.IsDirectory ? $"{_loc["tb_folder_word"]} • {p.Modified:dd.MM.yyyy}" : $"{BackupManager.FormatBytes(p.SizeBytes)} • {p.Modified:dd.MM.yyyy}", FontSize = 10.5, Opacity = 0.7 };
                 sub.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
                 sp.Children.Add(sub);
                 dp.Children.Add(sp);
@@ -272,7 +299,7 @@ namespace LauncherC.UI
                 int count = ResourcePackManager.ImportZipFiles(_mcDir, shaders, files);
                 if (count > 0)
                 {
-                    TxtStatus.Text = $"✓ Добавлено архивов: {count}";
+                    TxtStatus.Text = _loc.Get("tb_added_archives", count);
                     LoadPacks(shaders);
                 }
             }
@@ -285,7 +312,7 @@ namespace LauncherC.UI
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
-                Title = shaders ? "Выберите шейдерпак (.zip)" : "Выберите ресурспак (.zip)",
+                Title = shaders ? _loc["tb_dlg_shader"] : _loc["tb_dlg_pack"],
                 Filter = "ZIP Archives (*.zip)|*.zip",
                 Multiselect = true
             };
@@ -294,7 +321,7 @@ namespace LauncherC.UI
                 int count = ResourcePackManager.ImportZipFiles(_mcDir, shaders, dlg.FileNames);
                 if (count > 0)
                 {
-                    TxtStatus.Text = $"✓ Добавлено: {count}";
+                    TxtStatus.Text = _loc.Get("tb_added_archives", count);
                     LoadPacks(shaders);
                 }
             }
@@ -311,11 +338,11 @@ namespace LauncherC.UI
             ProfilesListPanel.Children.Clear();
             var profiles = ProfileManager.LoadProfiles();
             double totalMins = profiles.Sum(p => p.PlaytimeMinutes);
-            TxtTotalPlaytime.Text = $"Всего в игре: {ProfileManager.FormatPlaytime(totalMins)}";
+            TxtTotalPlaytime.Text = _loc.Get("tb_total_playtime", ProfileManager.FormatPlaytime(totalMins));
 
             if (profiles.Count == 0)
             {
-                ProfilesListPanel.Children.Add(MakeHint("Сохранённых профилей пока нет — они появятся после входа или запуска игры."));
+                ProfilesListPanel.Children.Add(MakeHint(_loc["tb_profiles_empty"]));
                 return;
             }
 
@@ -326,13 +353,13 @@ namespace LauncherC.UI
                 var actions = new StackPanel { Orientation = Orientation.Horizontal };
                 DockPanel.SetDock(actions, Dock.Right);
 
-                var btnUse = new Button { Content = "✓ Выбрать", Style = (Style)FindResource("ToolBtn"), Padding = new Thickness(9, 4, 9, 4), FontSize = 11, Margin = new Thickness(0, 0, 5, 0) };
+                var btnUse = new Button { Content = _loc["tb_btn_select"], Style = (Style)FindResource("ToolBtn"), Padding = new Thickness(9, 4, 9, 4), FontSize = 11, Margin = new Thickness(0, 0, 5, 0) };
                 btnUse.SetResourceReference(Button.BackgroundProperty, "BrushAccent");
                 btnUse.SetResourceReference(Button.ForegroundProperty, "BrushAccentText");
                 btnUse.Click += (_, _) =>
                 {
                     ProfileSelected?.Invoke(p);
-                    TxtStatus.Text = $"✓ Профиль переключён на {p.Nickname}";
+                    TxtStatus.Text = _loc.Get("tb_profile_switched", p.Nickname);
                     Close();
                 };
                 actions.Children.Add(btnUse);
@@ -350,7 +377,7 @@ namespace LauncherC.UI
                 sp.Children.Add(new TextBlock { Text = $"👤 {p.Nickname}  [{p.AuthMode.ToUpperInvariant()}]", FontWeight = FontWeights.Bold, FontSize = 12.5 });
                 var sub = new TextBlock
                 {
-                    Text = $"⏱ {ProfileManager.FormatPlaytime(p.PlaytimeMinutes)} • 🚀 Запусков: {p.LaunchCount} • Последний вход: {p.LastPlayedUtc.ToLocalTime():dd.MM.yyyy HH:mm}",
+                    Text = _loc.Get("tb_profile_stats", ProfileManager.FormatPlaytime(p.PlaytimeMinutes), p.LaunchCount, p.LastPlayedUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")),
                     FontSize = 10.5,
                     Opacity = 0.75
                 };

@@ -62,7 +62,7 @@
         <DockPanel Grid.Row="0" Margin="0,0,0,14">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Border Background="{DynamicResource BrushAccent}" Width="8" Height="20" CornerRadius="{DynamicResource CornerRadiusButton}" Margin="0,0,10,0"/>
-                <TextBlock Text="🛡 Тест на софт, читы и аим" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                <TextBlock x:Name="LblAcTitle" Text="🛡 Тест на софт, читы и аим" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
             </StackPanel>
             <Button DockPanel.Dock="Right" Content="✕" Width="30" Height="30"
                     Background="Transparent" Foreground="{DynamicResource BrushTextSecondary}" BorderThickness="0"

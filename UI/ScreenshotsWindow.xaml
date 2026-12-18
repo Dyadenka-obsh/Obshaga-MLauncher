@@ -60,7 +60,7 @@
         <DockPanel Grid.Row="0" Margin="0,0,0,14" Background="Transparent">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Border Background="{DynamicResource BrushAccent}" Width="8" Height="20" CornerRadius="{DynamicResource CornerRadiusButton}" Margin="0,0,10,0"/>
-                <TextBlock Text="📸 Галерея скриншотов" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                <TextBlock x:Name="LblGalleryTitle" Text="📸 Галерея скриншотов" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
                 <TextBlock x:Name="TxtCount" Text="(0)" FontSize="13" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" Margin="8,0,0,0"/>
             </StackPanel>
             <Button DockPanel.Dock="Right" Content="✕" Width="30" Height="30"
