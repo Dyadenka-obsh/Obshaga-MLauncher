@@ -41,6 +41,7 @@ namespace LauncherC
         {
             public FrameworkElement Shape { get; init; } = null!;
             public RotateTransform? Rotation { get; init; }
+            public TranslateTransform Transform { get; init; } = null!;
             public double Size { get; init; }
             public double Depth { get; init; } // 0.35 (дальний план) .. 1.0 (ближний план)
             public double X { get; set; }
@@ -103,6 +104,7 @@ namespace LauncherC
         private sealed class LabSegment
         {
             public Canvas Visual { get; init; } = null!;
+            public TranslateTransform Transform { get; init; } = null!;
             public double X { get; set; }
         }
 
@@ -167,7 +169,8 @@ namespace LauncherC
         private string _logLevelFilter = "ALL";
         private readonly ConcurrentQueue<string> _pendingLogs = new();
         private readonly List<string> _logHistory = new();
-        private readonly List<(Ellipse Shape, double X, double Y, double Vx, double Vy, double Phase)> _modernParticles = new();
+        private readonly List<(Ellipse Shape, TranslateTransform Transform, double X, double Y, double Vx, double Vy, double Phase)> _modernParticles = new();
+        private TranslateTransform? _retroScanTransform;
         private readonly List<Ellipse> _garlandBulbs = new();
         private Ellipse[]? _cachedTreeLights;
         private readonly List<Snowflake> _snowflakes = new();
@@ -432,10 +435,10 @@ namespace LauncherC
                     var dot = new Ellipse { Width = sz, Height = sz, Fill = pBrush, Opacity = 0.25 + _rng.NextDouble() * 0.45, IsHitTestVisible = false };
                     double x = _rng.NextDouble() * w;
                     double y = _rng.NextDouble() * h;
-                    Canvas.SetLeft(dot, x);
-                    Canvas.SetTop(dot, y);
+                    var transform = new TranslateTransform(x, y);
+                    dot.RenderTransform = transform;
                     ModernParticlesCanvas.Children.Add(dot);
-                    _modernParticles.Add((dot, x, y, (_rng.NextDouble() - 0.5) * 0.4, -(0.25 + _rng.NextDouble() * 0.45), _rng.NextDouble() * Math.PI * 2));
+                    _modernParticles.Add((dot, transform, x, y, (_rng.NextDouble() - 0.5) * 0.4, -(0.25 + _rng.NextDouble() * 0.45), _rng.NextDouble() * Math.PI * 2));
                 }
             }
             else if (theme != AppTheme.Modern)
@@ -469,8 +472,8 @@ namespace LauncherC
                     if (p.X < -10) p.X = w + 8;
                     if (p.X > w + 10) p.X = -8;
                     _modernParticles[i] = p;
-                    Canvas.SetLeft(p.Shape, p.X);
-                    Canvas.SetTop(p.Shape, p.Y);
+                    p.Transform.X = p.X;
+                    p.Transform.Y = p.Y;
                     p.Shape.Opacity = 0.20 + 0.40 * (0.5 + 0.5 * Math.Sin(p.Phase));
                 }
             }
@@ -478,7 +481,13 @@ namespace LauncherC
             {
                 _retroScanY += 2.2;
                 if (_retroScanY > h + 60) _retroScanY = -60;
-                Canvas.SetTop(RetroScanBar, _retroScanY);
+                if (_retroScanTransform == null)
+                {
+                    _retroScanTransform = new TranslateTransform(0, _retroScanY);
+                    RetroScanBar.RenderTransform = _retroScanTransform;
+                    Canvas.SetTop(RetroScanBar, 0);
+                }
+                _retroScanTransform.Y = _retroScanY;
             }
         }
 
@@ -655,14 +664,30 @@ namespace LauncherC
                         };
                     }
 
+                    double initX = _rng.NextDouble() * w;
+                    double initY = _rng.NextDouble() * h;
+                    var translate = new TranslateTransform(initX, initY);
+                    if (rotation != null)
+                    {
+                        var group = new TransformGroup();
+                        group.Children.Add(rotation);
+                        group.Children.Add(translate);
+                        visual.RenderTransform = group;
+                    }
+                    else
+                    {
+                        visual.RenderTransform = translate;
+                    }
+
                     var flake = new Snowflake
                     {
                         Shape = visual,
                         Rotation = rotation,
+                        Transform = translate,
                         Size = size,
                         Depth = depth,
-                        X = _rng.NextDouble() * w,
-                        Y = _rng.NextDouble() * h,
+                        X = initX,
+                        Y = initY,
                         SpeedY = speedY,
                         Phase = _rng.NextDouble() * Math.PI * 2,
                         PhaseSpeed = 0.025 + _rng.NextDouble() * 0.035,
@@ -674,8 +699,6 @@ namespace LauncherC
                         TwinkleSpeed = 0.03 + _rng.NextDouble() * 0.05
                     };
 
-                    Canvas.SetLeft(visual, flake.X);
-                    Canvas.SetTop(visual, flake.Y);
                     SnowfallCanvas.Children.Add(visual);
                     _snowflakes.Add(flake);
                 }
@@ -1312,8 +1335,8 @@ namespace LauncherC
                 if (f.X < -flakeSize - 12) f.X = w + 8;
                 if (f.X > w + flakeSize + 12) f.X = -flakeSize - 8;
 
-                Canvas.SetLeft(f.Shape, f.X);
-                Canvas.SetTop(f.Shape, f.Y);
+                f.Transform.X = f.X;
+                f.Transform.Y = f.Y;
             }
 
             // 3. Снегоуборочные машины (ездят по карточкам и убирают снег, не реагируя на курсор)
@@ -1600,11 +1623,13 @@ namespace LauncherC
                 for (int i = 0; i < 6; i++)
                 {
                     var segCanvas = CreateLabSegmentVisual(i);
+                    segCanvas.CacheMode = new BitmapCache();
                     double x = i * LabSegmentWidth;
-                    Canvas.SetLeft(segCanvas, x);
+                    var segTransform = new TranslateTransform(x, 0);
+                    segCanvas.RenderTransform = segTransform;
                     Canvas.SetTop(segCanvas, 0);
                     ChangedLabScrollCanvas.Children.Add(segCanvas);
-                    _labSegments.Add(new LabSegment { Visual = segCanvas, X = x });
+                    _labSegments.Add(new LabSegment { Visual = segCanvas, Transform = segTransform, X = x });
                 }
             }
 
@@ -1871,7 +1896,7 @@ namespace LauncherC
                     seg.X = maxX + LabSegmentWidth;
                     maxX = seg.X;
                 }
-                Canvas.SetLeft(seg.Visual, seg.X);
+                seg.Transform.X = seg.X;
             }
 
             // 2. Естественная биомеханика бега (руки и ноги в полной противофазе, подъём коленей, голова, хвост)

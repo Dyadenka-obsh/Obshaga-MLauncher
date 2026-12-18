@@ -2,7 +2,7 @@
 
 [![.NET 10](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-3.0.1%20OMEGA-38BDF8)](https://github.com/ktoto3790/Obshaga-MLauncher)
+[![Version](https://img.shields.io/badge/Version-3.0.1%20OMEGA-38BDF8)](https://github.com/Dyadenka-obsh/Obshaga-MLauncher)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%2B%20NeoForge-357A38?logo=minecraft)](https://neoforged.net/)
 [![Project](https://img.shields.io/badge/Project-OBSHAGA-38BDF8)](https://discord.gg/obshagaf)
 
@@ -36,6 +36,39 @@
 8. **Терминал `APERTURE>`, телеметрия и пасхалки**:
    - Интерактивная командная строка (`help`, `status`, `diag`, `ac`, `update`, `theme`, `mods`, `tools`, `shots`, `egg`, `ram`, `eco`, `clear`), фильтры логов, экспорт диагностического отчёта, панель телеметрии ОЗУ/диска, тематические звуки клавиш и кликов и **8 случайных живых пасхалок** (раз в 1–2 минуты).
 
+### 📂 Структура проекта
+```text
+LauncherC/
+├── Assets/                         # Иконки, фоны, курсоры, спрайты (logo_m.png, logo_1973.png, changed_runner*.png, Cursors/)
+├── Core/                           # Ядро и бизнес-логика (v3.0.1)
+│   ├── AntiCheatService.cs         # 4-этапный античит и сканер читов/агентов
+│   ├── AppUpdaterService.cs        # Распаковка и self-update перезапуск
+│   ├── AuthService.cs              # Ely.by, оффлайн UUID v3 и Microsoft OAuth2
+│   ├── BackupManager.cs            # Бэкапы и восстановление миров (.zip)
+│   ├── Config.cs                   # Глобальные константы (v3.0.1, MC 1.21.1, сервер)
+│   ├── DiagnosticsService.cs       # Системная и сетевая диагностика
+│   ├── DiscordRpcManager.cs        # Статус присутствия в Discord
+│   ├── JavaManager.cs              # Поиск и автозагрузка Java 21
+│   ├── LocalizationManager.cs      # Мультиязычность (ru, en, uk)
+│   ├── LogExporterService.cs       # Экспорт диагностического отчёта
+│   ├── MinecraftLauncherService.cs # Установка NeoForge и запуск Minecraft
+│   ├── PackwizManager.cs           # Синхронизация сборки через Packwiz (SHA-256)
+│   ├── ProfileManager.cs           # Мультиаккаунты и трекер времени игры
+│   ├── ResourcePackManager.cs      # Менеджер шейдеров и ресурспаков
+│   ├── ServerStatusService.cs      # Живой онлайн сервера obshaga.my-craft.cc.
+│   ├── SettingsManager.cs          # Настройки settings.json и миграция
+│   ├── SoundEffectService.cs       # Тематические звуки интерфейса и клавиш
+│   ├── SystemTelemetryService.cs   # Телеметрия ОЗУ и свободного места на диске
+│   ├── ThemeManager.cs             # Темы Modern, Retro, NewYear, Changed + авто-сезон
+│   └── UpdateChecker.cs            # Проверка релизов GitHub и скачивание .zip
+├── Installer/                      # Сборка Inno Setup 6 (.iss + .zip)
+├── WebInstaller/                   # Компактный веб-установщик ApertureSetup.exe (34 КБ)
+├── UI/                             # Окна WPF (MainWindow, SettingsWindow, UpdateDialog, AntiCheatWindow, ScreenshotsWindow, ToolboxWindow)
+├── lang/                           # Файлы локализации (ru.json, en.json, uk.json)
+├── changelog.txt                   # История изменений
+└── LauncherC.csproj                # Проект .NET 10 WPF
+```
+
 ### 🔨 Сборка проекта
 
 ```powershell
@@ -62,6 +95,19 @@ A modern custom Minecraft launcher for the **OBSHAGA** project, built with **C# 
 - **4 Living Themes**: Modern 2.1 Blue, Retro 1973 CRT, New Year Edition (parallax snow, interactive snowdrifts, snowplow trucks, cabin & chimney smoke), and Changed (7 accent colors, endless lab corridor & articulated runner).
 - **12 Cursors with Unique Click Animations**: pressable cursors for all 4 themes + 8 custom packs (Portal, Emerald, Crimson, Amethyst, ⚡ Thunder, Cyber, Gold, Matrix).
 - **Pro Tools**: Built-in Mods tab (Drag & Drop `.jar`), 4-stage Anti-Cheat scanner, Aperture Toolbox (Worlds/Backups, Shaders, Resourcepacks, Multi-Account Playtime), Screenshots Gallery, `APERTURE>` terminal CLI, live server status, telemetry footer, themed audio, and 8 random live Easter eggs.
+
+### 🔨 Build & Package
+
+```powershell
+# Build Release
+dotnet build -c Release
+
+# Publish self-contained win-x64 build
+dotnet publish -c Release -r win-x64 --self-contained true -o .\publish\ApertureLauncher
+
+# Build compact 34 KB Web Installer (ApertureSetup.exe)
+powershell -ExecutionPolicy Bypass -File .\WebInstaller\build_web_installer.ps1
+```
 
 ### 📄 License
 

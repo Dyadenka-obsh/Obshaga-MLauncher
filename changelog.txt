@@ -1,6 +1,6 @@
 VERSION 3.0.1 - "THUNDER, WEB INSTALLER & AUTO-UPDATE"
 1. Compact One-Click Web Installer (WebInstaller/ApertureSetup.exe — 34 KB):
-   - Zero-dependency Windows bootstrapper that automatically fetches the latest release from GitHub (ktoto3790/Obshaga-MLauncher), downloads and unpacks the launcher into %LocalAppData%\ApertureLauncher, creates Desktop & Start Menu shortcuts, and launches in 1 click.
+   - Zero-dependency Windows bootstrapper that automatically fetches the latest release from GitHub (Dyadenka-obsh/Obshaga-MLauncher), downloads and unpacks the launcher into %LocalAppData%\ApertureLauncher, creates Desktop & Start Menu shortcuts, and launches in 1 click.
 2. Full Automatic Self-Update System:
    - Automatic update download & installation on startup (AutoInstallUpdates toggle in Settings, enabled by default).
    - Added manual "🔄 Проверить обновления" button in Settings and `update` command in the APERTURE> terminal CLI.

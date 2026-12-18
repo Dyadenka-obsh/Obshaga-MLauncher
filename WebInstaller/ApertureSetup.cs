@@ -46,7 +46,7 @@ namespace ApertureWebInstaller
 
     internal sealed class InstallerForm : Form
     {
-        private const string GitHubRepo = "ktoto3790/Obshaga-MLauncher";
+        private const string GitHubRepo = "Dyadenka-obsh/Obshaga-MLauncher";
         private const string AppDisplayName = "Aperture Launcher";
         private const string ExeFileName = "LauncherC.exe";
 
