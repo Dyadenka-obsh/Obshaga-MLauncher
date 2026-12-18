@@ -315,6 +315,18 @@ namespace LauncherC.Core
 
                         foreach (var (token, label) in CheatModuleSignatures)
                         {
+                            // Исключаем легитимные compat/mixin/config-классы интеграции (например, Create: Steam 'n' Rails, Simple Voice Chat)
+                            if (token == "freecam" &&
+                                (lower.Contains("/compat/", StringComparison.Ordinal) ||
+                                 lower.Contains("/integration/", StringComparison.Ordinal) ||
+                                 normClass.Contains("mixin", StringComparison.Ordinal) ||
+                                 normClass.Contains("compat", StringComparison.Ordinal) ||
+                                 normClass.Contains("mode", StringComparison.Ordinal) ||
+                                 normClass.Contains("util", StringComparison.Ordinal)))
+                            {
+                                continue;
+                            }
+
                             if (normClass.Equals(token, StringComparison.Ordinal) ||
                                 normClass.EndsWith(token, StringComparison.Ordinal) ||
                                 normClass.StartsWith(token, StringComparison.Ordinal))
