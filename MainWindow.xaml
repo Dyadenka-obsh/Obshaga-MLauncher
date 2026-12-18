@@ -2,8 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Aperture Science Development Center" 
-        Height="720" Width="1080"
-        MinHeight="620" MinWidth="960"
+        Height="745" Width="1140"
+        MinHeight="660" MinWidth="1040"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -12,9 +12,59 @@
         FontFamily="{DynamicResource FontFamilyMain}"
         BorderBrush="{DynamicResource BrushWindowBorder}"
         BorderThickness="2"
+        Cursor="{DynamicResource ThemeCursor}"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
 
     <Window.Resources>
+
+        <!-- Soft Card Elevation Shadow -->
+        <DropShadowEffect x:Key="CardShadow" Color="#000000" BlurRadius="18" Opacity="0.40" ShadowDepth="4" Direction="270"/>
+
+        <!-- Window Control Buttons (Minimize / Close) -->
+        <Style x:Key="WinCtrlBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Cursor" Value="{DynamicResource ThemeCursorHand}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource CornerRadiusButton}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource BrushBtnNormalHover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="WinCloseBtn" TargetType="Button" BasedOn="{StaticResource WinCtrlBtn}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource CornerRadiusButton}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#E11D48"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#BE123C"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
         <!-- Dynamic Themed Button Style -->
         <Style x:Key="ModernBtn" TargetType="Button">
@@ -23,7 +73,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource BrushBtnNormalBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Cursor" Value="{DynamicResource ThemeCursorHand}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="{DynamicResource FontFamilyMain}"/>
             <Setter Property="Template">
@@ -34,7 +84,11 @@
                                     BorderBrush="{TemplateBinding BorderBrush}" 
                                     BorderThickness="{TemplateBinding BorderThickness}" 
                                     CornerRadius="{DynamicResource CornerRadiusButton}">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                                <Grid>
+                                    <!-- Тонкий верхний стеклянный блик -->
+                                    <Border VerticalAlignment="Top" Height="1" Margin="4,0,4,0" Background="#24FFFFFF" IsHitTestVisible="False"/>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                                </Grid>
                             </Border>
                             <!-- Латексные подтёки вниз для темы Changed -->
                             <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill"
@@ -66,7 +120,7 @@
             <Setter Property="Foreground" Value="{DynamicResource BrushPlayBtnText}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BrushPlayBtnBorder}"/>
             <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Cursor" Value="{DynamicResource ThemeCursorHand}"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="22"/>
             <Setter Property="FontFamily" Value="{DynamicResource FontFamilyMain}"/>
@@ -77,11 +131,23 @@
                             <Border x:Name="border" Background="{TemplateBinding Background}" 
                                     BorderBrush="{TemplateBinding BorderBrush}" 
                                     BorderThickness="{TemplateBinding BorderThickness}" 
-                                    CornerRadius="{DynamicResource CornerRadiusButton}">
+                                    CornerRadius="{DynamicResource CornerRadiusButton}"
+                                    ClipToBounds="True">
                                 <Border.Effect>
-                                    <DropShadowEffect Color="#000000" BlurRadius="14" Opacity="0.45" ShadowDepth="0"/>
+                                    <DropShadowEffect Color="#000000" BlurRadius="18" Opacity="0.55" ShadowDepth="2"/>
                                 </Border.Effect>
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                                <Grid>
+                                    <!-- Верхний глянцевый блик кнопки PLAY -->
+                                    <Border VerticalAlignment="Top" Height="22" IsHitTestVisible="False">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#2CFFFFFF" Offset="0"/>
+                                                <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                                </Grid>
                             </Border>
                             <!-- Латексные подтёки вниз для кнопки PLAY в теме Changed -->
                             <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill"
@@ -134,72 +200,428 @@
     </Window.Resources>
 
     <Grid>
+        <!-- DISTANT WINTER VILLAGE BACKDROP (Visible in New Year Theme) -->
+        <Grid x:Name="WinterBackdropGrid" Visibility="Collapsed" IsHitTestVisible="False" ClipToBounds="True">
+            <!-- Зимнее ночное небо -->
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#060E1B" Offset="0"/>
+                        <GradientStop Color="#0B1930" Offset="0.55"/>
+                        <GradientStop Color="#142B4B" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+
+            <!-- Далёкая луна и звёзды -->
+            <Canvas HorizontalAlignment="Stretch" VerticalAlignment="Top" Height="220">
+                <Ellipse Width="64" Height="64" Canvas.Left="90" Canvas.Top="70" Opacity="0.22">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#FFFDE68A" Offset="0"/>
+                            <GradientStop Color="#00FDE68A" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Width="26" Height="26" Canvas.Left="109" Canvas.Top="89" Fill="#FEF3C7" Opacity="0.72"/>
+                <Ellipse Width="22" Height="22" Canvas.Left="116" Canvas.Top="86" Fill="#091528"/>
+
+                <Ellipse Width="2.5" Height="2.5" Canvas.Left="210" Canvas.Top="78" Fill="#E0F2FE" Opacity="0.65"/>
+                <Ellipse Width="2" Height="2" Canvas.Left="320" Canvas.Top="110" Fill="#FDE68A" Opacity="0.55"/>
+                <Ellipse Width="2.5" Height="2.5" Canvas.Left="450" Canvas.Top="85" Fill="#E0F2FE" Opacity="0.60"/>
+                <Ellipse Width="2" Height="2" Canvas.Left="580" Canvas.Top="125" Fill="#BAE6FD" Opacity="0.50"/>
+                <Ellipse Width="2.5" Height="2.5" Canvas.Left="760" Canvas.Top="90" Fill="#E0F2FE" Opacity="0.55"/>
+                <Ellipse Width="2" Height="2" Canvas.Left="910" Canvas.Top="115" Fill="#FDE68A" Opacity="0.50"/>
+            </Canvas>
+
+            <!-- Праздничная гирлянда вдоль верхнего края окна (заполняется в коде) -->
+            <Canvas x:Name="NewYearGarlandCanvas" HorizontalAlignment="Stretch" VerticalAlignment="Top" Height="34" IsHitTestVisible="False"/>
+
+            <!-- Дальние снежные холмы на горизонте -->
+            <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill" Height="185" Opacity="0.78"
+                  Data="M 0,185 L 0,105 Q 180,45 380,95 T 760,78 T 1080,100 L 1080,185 Z">
+                <Path.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#1F3E64" Offset="0"/>
+                        <GradientStop Color="#122640" Offset="1"/>
+                    </LinearGradientBrush>
+                </Path.Fill>
+            </Path>
+
+            <!-- Ближний снежный холм, на котором стоят дом и ёлка -->
+            <Path VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Stretch="Fill" Height="120" Opacity="0.92"
+                  Stroke="#6CB4E8" StrokeThickness="1.2"
+                  Data="M 0,120 L 0,58 Q 220,12 460,52 T 860,46 T 1080,64 L 1080,120 Z">
+                <Path.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#2B527E" Offset="0"/>
+                        <GradientStop Color="#17304E" Offset="0.55"/>
+                        <GradientStop Color="#0D1E34" Offset="1"/>
+                    </LinearGradientBrush>
+                </Path.Fill>
+            </Path>
+
+            <!-- Сцена вдали: Новогодний домик с горящим окном, дымом из трубы и ёлкой рядом -->
+            <Canvas x:Name="WinterVillageCanvas" Width="460" Height="250"
+                    HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="115,0,0,28">
+                <!-- Силуэты далёких ёлочек позади -->
+                <Polygon Points="38,162 24,195 52,195" Fill="#122C47" Opacity="0.8"/>
+                <Polygon Points="38,148 27,175 49,175" Fill="#163554" Opacity="0.8"/>
+                <Polygon Points="64,170 53,198 75,198" Fill="#102840" Opacity="0.75"/>
+                <Polygon Points="395,165 381,200 409,200" Fill="#122C47" Opacity="0.8"/>
+                <Polygon Points="395,152 384,180 406,180" Fill="#163554" Opacity="0.8"/>
+
+                <!-- Слой анимированного дыма из трубы (за крышей/над трубой) -->
+                <Canvas x:Name="ChimneySmokeCanvas" Width="460" Height="250" IsHitTestVisible="False"/>
+
+                <!-- Тёплое отражение света окна на снегу вокруг домика -->
+                <Ellipse x:Name="CabinWindowGlow" Width="165" Height="110" Canvas.Left="76" Canvas.Top="118" Opacity="0.75">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#AAFFD166" Offset="0"/>
+                            <GradientStop Color="#44F59E0B" Offset="0.45"/>
+                            <GradientStop Color="#00F59E0B" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+
+                <!-- ТРУБА ДОМА -->
+                <Rectangle Width="18" Height="34" Canvas.Left="190" Canvas.Top="86" Fill="#6E3B2B" Stroke="#3E1F16" StrokeThickness="1.2"/>
+                <Rectangle Width="22" Height="5" Canvas.Left="188" Canvas.Top="84" RadiusX="1.5" RadiusY="1.5" Fill="#E6F5FF"/>
+
+                <!-- СТЕНЫ НОВОГОДНЕГО ДОМА -->
+                <Rectangle Width="118" Height="68" Canvas.Left="108" Canvas.Top="130" RadiusX="2" RadiusY="2"
+                           Fill="#4E2E1E" Stroke="#2A170E" StrokeThickness="1.4"/>
+                <!-- Горизонтальные брёвна сруба -->
+                <Line X1="109" Y1="144" X2="225" Y2="144" Stroke="#382014" StrokeThickness="1"/>
+                <Line X1="109" Y1="158" X2="225" Y2="158" Stroke="#382014" StrokeThickness="1"/>
+                <Line X1="109" Y1="172" X2="225" Y2="172" Stroke="#382014" StrokeThickness="1"/>
+                <Line X1="109" Y1="186" X2="225" Y2="186" Stroke="#382014" StrokeThickness="1"/>
+
+                <!-- КРЫША С ТОЛСТЫМ СЛОЕМ СНЕГА -->
+                <Polygon Points="96,133 167,84 238,133" Fill="#3B2318" Stroke="#23130C" StrokeThickness="1.4"/>
+                <Path Data="M 94,133 L 167,82 L 240,133 C 234,139 224,134 218,137 C 210,141 200,133 190,136 C 178,140 166,134 155,137 C 142,140 132,133 120,136 C 110,139 100,138 94,133 Z"
+                      Stroke="#93C5FD" StrokeThickness="0.9">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#F8FCFF" Offset="0"/>
+                            <GradientStop Color="#C7E6FF" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+
+                <!-- ГОРИТ ОКНО (Тёплый уютный свет с рамой) -->
+                <Rectangle x:Name="CabinWindowGlass" Width="34" Height="30" Canvas.Left="124" Canvas.Top="146" RadiusX="2" RadiusY="2"
+                           Stroke="#2B170E" StrokeThickness="2">
+                    <Rectangle.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#FFF9C4" Offset="0"/>
+                            <GradientStop Color="#FFD166" Offset="0.65"/>
+                            <GradientStop Color="#F59E0B" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <!-- Переплёт окна -->
+                <Line X1="141" Y1="147" X2="141" Y2="175" Stroke="#3A2013" StrokeThickness="2"/>
+                <Line X1="125" Y1="161" X2="157" Y2="161" Stroke="#3A2013" StrokeThickness="2"/>
+                <!-- Снежок на подоконнике -->
+                <Rectangle Width="38" Height="4" Canvas.Left="122" Canvas.Top="175" RadiusX="2" RadiusY="2" Fill="#E6F5FF"/>
+
+                <!-- ДВЕРЬ С РОЖДЕСТВЕНСКИМ ВЕНКОМ -->
+                <Rectangle Width="24" Height="42" Canvas.Left="182" Canvas.Top="156" RadiusX="2" RadiusY="2"
+                           Fill="#361E13" Stroke="#20110A" StrokeThickness="1.2"/>
+                <Ellipse Width="10" Height="10" Canvas.Left="189" Canvas.Top="165" Fill="Transparent" Stroke="#22C55E" StrokeThickness="2.2"/>
+                <Ellipse Width="3" Height="3" Canvas.Left="192.5" Canvas.Top="163.5" Fill="#EF4444"/>
+                <Ellipse Width="2.5" Height="2.5" Canvas.Left="201" Canvas.Top="177" Fill="#FDE047"/>
+
+                <!-- НОВОГОДНЯЯ ЁЛКА РЯДОМ С ДОМОМ -->
+                <!-- Мягкое свечение под ёлкой -->
+                <Ellipse Width="110" Height="56" Canvas.Left="248" Canvas.Top="162" Opacity="0.42">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#8870D6FF" Offset="0"/>
+                            <GradientStop Color="#0070D6FF" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <!-- Ствол ёлки -->
+                <Rectangle Width="12" Height="18" Canvas.Left="297" Canvas.Top="182" Fill="#4A2C1D"/>
+                <!-- 4 яруса пушистых еловых ветвей -->
+                <Polygon Points="303,136 254,186 352,186" Fill="#11442B" Stroke="#0A2D1C" StrokeThickness="1"/>
+                <Polygon Points="303,114 262,162 344,162" Fill="#145333" Stroke="#0C3520" StrokeThickness="1"/>
+                <Polygon Points="303,94 271,138 335,138" Fill="#16653B" Stroke="#0D3D24" StrokeThickness="1"/>
+                <Polygon Points="303,76 280,114 326,114" Fill="#1A7A46" Stroke="#104A2B" StrokeThickness="1"/>
+
+                <!-- Снежные акценты на ветках ёлки -->
+                <Path Data="M 280,113 Q 291,116 303,112 Q 315,116 326,113" Stroke="#DDF2FF" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <Path Data="M 271,137 Q 287,141 303,136 Q 319,141 335,137" Stroke="#DDF2FF" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <Path Data="M 262,161 Q 282,165 303,160 Q 324,165 344,161" Stroke="#DDF2FF" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+
+                <!-- Золотая звезда на макушке ёлки -->
+                <Ellipse x:Name="TreeStarGlow" Width="28" Height="28" Canvas.Left="289" Canvas.Top="58" Opacity="0.7">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#CCFDE047" Offset="0"/>
+                            <GradientStop Color="#00FDE047" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Polygon Points="303,63 305.5,69.5 312,70 307,74 308.5,80.5 303,76.8 297.5,80.5 299,74 294,70 300.5,69.5"
+                         Fill="#FDE047" Stroke="#F59E0B" StrokeThickness="0.8"/>
+
+                <!-- Мерцающие новогодние огоньки на ёлке -->
+                <Ellipse x:Name="TreeLight1" Width="5" Height="5" Canvas.Left="295" Canvas.Top="100" Fill="#EF4444"/>
+                <Ellipse x:Name="TreeLight2" Width="5" Height="5" Canvas.Left="308" Canvas.Top="106" Fill="#FACC15"/>
+                <Ellipse x:Name="TreeLight3" Width="5.5" Height="5.5" Canvas.Left="286" Canvas.Top="124" Fill="#38BDF8"/>
+                <Ellipse x:Name="TreeLight4" Width="5.5" Height="5.5" Canvas.Left="313" Canvas.Top="127" Fill="#F472B6"/>
+                <Ellipse x:Name="TreeLight5" Width="5.5" Height="5.5" Canvas.Left="299" Canvas.Top="143" Fill="#FACC15"/>
+                <Ellipse x:Name="TreeLight6" Width="6" Height="6" Canvas.Left="278" Canvas.Top="152" Fill="#EF4444"/>
+                <Ellipse x:Name="TreeLight7" Width="6" Height="6" Canvas.Left="322" Canvas.Top="151" Fill="#38BDF8"/>
+                <Ellipse x:Name="TreeLight8" Width="6" Height="6" Canvas.Left="293" Canvas.Top="171" Fill="#F472B6"/>
+                <Ellipse x:Name="TreeLight9" Width="6" Height="6" Canvas.Left="316" Canvas.Top="174" Fill="#FACC15"/>
+
+                <!-- Небольшой сугроб у основания дома и ёлки -->
+                <Path Data="M 88,199 Q 160,189 236,198 Q 295,190 364,199 L 364,212 L 88,212 Z" Fill="#CFE8FF" Opacity="0.32"/>
+            </Canvas>
+        </Grid>
+
+        <!-- RETRO 1973 BLURRED PHOTO BACKDROP (Visible in Retro Theme) -->
+        <Grid Visibility="{DynamicResource RetroBannerVisibility}" IsHitTestVisible="False" ClipToBounds="True">
+            <Image Source="pack://application:,,,/Assets/retro_1973_bg.jpg"
+                   Stretch="UniformToFill"
+                   Opacity="0.50"
+                   Margin="-6"
+                   CacheMode="BitmapCache"
+                   RenderOptions.BitmapScalingMode="HighQuality">
+                <Image.Effect>
+                    <BlurEffect Radius="3.5"/>
+                </Image.Effect>
+            </Image>
+            <!-- Тёплая сепия и виньетка в духе 1973 CRT -->
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#991B1007" Offset="0"/>
+                        <GradientStop Color="#772A190C" Offset="0.5"/>
+                        <GradientStop Color="#B3140B04" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <!-- Медленно бегущая винтажная CRT-полоса -->
+            <Canvas x:Name="RetroCrtCanvas" IsHitTestVisible="False">
+                <Rectangle x:Name="RetroScanBar" Width="1600" Height="42" Fill="#16D4AF37" Canvas.Top="-50"/>
+            </Canvas>
+        </Grid>
+
+        <!-- MODERN BLURRED GEOMETRIC BACKDROP (Visible in Modern Theme) -->
+        <Grid Visibility="{DynamicResource ModernBackdropVisibility}" IsHitTestVisible="False" ClipToBounds="True">
+            <Image Source="pack://application:,,,/Assets/modern_bg.jpg"
+                   Stretch="UniformToFill"
+                   Opacity="0.45"
+                   Margin="-8"
+                   CacheMode="BitmapCache"
+                   RenderOptions.BitmapScalingMode="HighQuality">
+                <Image.Effect>
+                    <BlurEffect Radius="5"/>
+                </Image.Effect>
+            </Image>
+            <!-- Глубокая тёмно-синяя виньетка в стиле Modern Aperture Blue -->
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#990B1018" Offset="0"/>
+                        <GradientStop Color="#70121926" Offset="0.5"/>
+                        <GradientStop Color="#B0080C13" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <!-- Плавающие голографические частицы Aperture Blue -->
+            <Canvas x:Name="ModernParticlesCanvas" IsHitTestVisible="False"/>
+        </Grid>
+
+        <!-- CHANGED ENDLESS LABORATORY BACKDROP (Visible in Changed Theme) -->
+        <Grid x:Name="ChangedLabBackdropGrid" Visibility="Collapsed" IsHitTestVisible="False" ClipToBounds="True">
+            <!-- Глубокий градиент коридора лаборатории -->
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#09090D" Offset="0"/>
+                        <GradientStop Color="#14141D" Offset="0.62"/>
+                        <GradientStop Color="#0A0A0E" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+
+            <!-- Бесконечно прокручиваемый коридор лаборатории (сегменты генерируются в коде) -->
+            <Canvas x:Name="ChangedLabScrollCanvas" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Height="360" ClipToBounds="True"/>
+
+            <!-- Бегущий персонаж + тень + частицы от шагов -->
+            <Canvas x:Name="ChangedRunnerLayer" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="380" Height="260" Margin="140,0,0,26" IsHitTestVisible="False">
+                <Ellipse x:Name="ChangedRunnerShadow" Width="76" Height="16" Canvas.Left="102" Canvas.Top="218" Fill="#AA000000"/>
+                <Canvas x:Name="ChangedStepDustCanvas" Width="380" Height="260" IsHitTestVisible="False"/>
+                <Grid x:Name="ChangedRunnerRig"
+                      Width="112" Height="146"
+                      Canvas.Left="84" Canvas.Top="80"
+                      RenderTransformOrigin="0.5,0.85">
+                    <Grid.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="ChangedRunnerSquash" ScaleX="-1" ScaleY="1"/>
+                            <RotateTransform x:Name="ChangedRunnerTilt" Angle="0"/>
+                            <TranslateTransform x:Name="ChangedRunnerBounce" X="0" Y="0"/>
+                        </TransformGroup>
+                    </Grid.RenderTransform>
+
+                    <!-- Задняя рука -->
+                    <Image Source="pack://application:,,,/Assets/changed_runner_arm_r.png"
+                           Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                           RenderTransformOrigin="0.510,0.441">
+                        <Image.RenderTransform>
+                            <RotateTransform x:Name="ChangedArmBackAngle" Angle="0"/>
+                        </Image.RenderTransform>
+                    </Image>
+
+                    <!-- Пушистый хвост (с запаздывающей волной) -->
+                    <Image Source="pack://application:,,,/Assets/changed_runner_tail.png"
+                           Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                           RenderTransformOrigin="0.587,0.578">
+                        <Image.RenderTransform>
+                            <RotateTransform x:Name="ChangedTailAngle" Angle="0"/>
+                        </Image.RenderTransform>
+                    </Image>
+
+                    <!-- Задняя нога (шарнир в бедре + подъём колена) -->
+                    <Image Source="pack://application:,,,/Assets/changed_runner_leg_r.png"
+                           Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                           RenderTransformOrigin="0.518,0.677">
+                        <Image.RenderTransform>
+                            <TransformGroup>
+                                <RotateTransform x:Name="ChangedLegBackAngle" Angle="0"/>
+                                <TranslateTransform x:Name="ChangedLegBackLift" X="0" Y="0"/>
+                            </TransformGroup>
+                        </Image.RenderTransform>
+                    </Image>
+
+                    <!-- Передняя нога (шарнир в бедре + подъём колена) -->
+                    <Image Source="pack://application:,,,/Assets/changed_runner_leg_l.png"
+                           Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                           RenderTransformOrigin="0.518,0.677">
+                        <Image.RenderTransform>
+                            <TransformGroup>
+                                <RotateTransform x:Name="ChangedLegFrontAngle" Angle="0"/>
+                                <TranslateTransform x:Name="ChangedLegFrontLift" X="0" Y="0"/>
+                            </TransformGroup>
+                        </Image.RenderTransform>
+                    </Image>
+
+                    <!-- Корпус -->
+                    <Image Source="pack://application:,,,/Assets/changed_runner_torso.png"
+                           Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                    <!-- Передняя рука (махи в противофазе к передней ноге) -->
+                    <Image Source="pack://application:,,,/Assets/changed_runner_arm_l.png"
+                           Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                           RenderTransformOrigin="0.340,0.447">
+                        <Image.RenderTransform>
+                            <RotateTransform x:Name="ChangedArmFrontAngle" Angle="0"/>
+                        </Image.RenderTransform>
+                    </Image>
+
+                    <!-- Голова с ушком (запаздывающий кивок в такт бегу) -->
+                    <Image Source="pack://application:,,,/Assets/changed_runner_head.png"
+                           Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                           RenderTransformOrigin="0.389,0.385">
+                        <Image.RenderTransform>
+                            <RotateTransform x:Name="ChangedHeadAngle" Angle="0"/>
+                        </Image.RenderTransform>
+                    </Image>
+                </Grid>
+            </Canvas>
+        </Grid>
+
         <!-- Background Master Container -->
-        <Grid Margin="16">
+        <Grid Margin="16,14,16,10">
             <Grid.RowDefinitions>
                 <!-- Top Chrome & Navigation -->
                 <RowDefinition Height="Auto"/>
                 <!-- Main Content Area -->
                 <RowDefinition Height="*"/>
+                <!-- Bottom System Telemetry Strip -->
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- ================= TOP HEADER BAR ================= -->
-            <DockPanel Grid.Row="0" Margin="0,0,0,14" Background="Transparent" MouseLeftButtonDown="Header_MouseDown">
+            <Grid Grid.Row="0" Margin="0,0,0,12" Background="Transparent" MouseLeftButtonDown="Header_MouseDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
                 <!-- Left: Logo & Project Badge -->
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="{DynamicResource BrushBtnNormalBg}" BorderBrush="{DynamicResource BrushBorder}" 
-                            BorderThickness="1" CornerRadius="{DynamicResource CornerRadiusButton}" 
-                            Width="44" Height="44" Margin="0,0,12,0" Padding="4">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <Border Background="{DynamicResource BrushBtnNormalBg}" BorderBrush="{DynamicResource BrushAccent}" 
+                            BorderThickness="1.4" CornerRadius="{DynamicResource CornerRadiusButton}" 
+                            Width="42" Height="42" Margin="0,0,10,0" Padding="4"
+                            Effect="{StaticResource CardShadow}">
                         <Image Source="{DynamicResource LogoImageSource}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="APERTURE SCIENCE" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource BrushTextPrimary}"/>
-                            <Border Background="{DynamicResource BrushAccent}" CornerRadius="{DynamicResource CornerRadiusButton}" Padding="6,2" Margin="10,0,0,0">
-                                <TextBlock x:Name="LblProjectBadge" Text="ПРОЕКТ: OBSHAGA" Foreground="{DynamicResource BrushAccentText}" FontWeight="Bold" FontSize="11"/>
+                            <TextBlock Text="APERTURE SCIENCE" FontWeight="Bold" FontSize="14.5" Foreground="{DynamicResource BrushTextPrimary}"/>
+                            <Border Background="{DynamicResource BrushAccent}" CornerRadius="{DynamicResource CornerRadiusButton}" Padding="6,2" Margin="8,0,0,0">
+                                <TextBlock x:Name="LblProjectBadge" Text="ПРОЕКТ: OBSHAGA" Foreground="{DynamicResource BrushAccentText}" FontWeight="Bold" FontSize="10.5"/>
                             </Border>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                            <TextBlock Text="Minecraft 1.21.1 NeoForge • C# v2.1.1 • " FontSize="11" Foreground="{DynamicResource BrushTextSecondary}"/>
-                            <TextBlock x:Name="TxtThemeBadge" Text="MODERN 2.0" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextAccent}"/>
+                            <TextBlock Text="1.21.1 NeoForge • v3.0.0 • " FontSize="10.5" Foreground="{DynamicResource BrushTextSecondary}"/>
+                            <TextBlock x:Name="TxtThemeBadge" Text="MODERN 2.1" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextAccent}"/>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
 
                 <!-- Right: Controls & Window Buttons -->
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <!-- Theme Toggle Button -->
-                    <Button x:Name="BtnThemeToggle" Content="🎨 ТЕМА: MODERN" Margin="0,0,8,0" 
-                            Style="{StaticResource ModernBtn}" Padding="10,5" FontSize="12"
+                    <Button x:Name="BtnThemeToggle" Content="🎨 ТЕМА: MODERN" Margin="0,0,6,0" 
+                            Style="{StaticResource ModernBtn}" Padding="9,5" FontSize="11.5"
                             Click="BtnThemeToggle_Click"/>
 
+                    <!-- Toolbox Icon Button -->
+                    <Button x:Name="BtnToolbox" Content="🧰" Width="34" Height="30" Margin="0,0,6,0" 
+                            Style="{StaticResource ModernBtn}" Padding="0" FontSize="13"
+                            ToolTip="Инструменты: миры, бэкапы, шейдеры, ресурспаки, профили (Ctrl+T)"
+                            Click="BtnToolbox_Click"/>
+
+                    <!-- Screenshots Gallery Icon Button -->
+                    <Button x:Name="BtnScreenshots" Content="📸" Width="34" Height="30" Margin="0,0,6,0" 
+                            Style="{StaticResource ModernBtn}" Padding="0" FontSize="13"
+                            ToolTip="Галерея скриншотов (F12)"
+                            Click="BtnScreenshots_Click"/>
+
                     <!-- Discord Quick Button -->
-                    <Button x:Name="BtnDiscord" Content="💬 Discord" Margin="0,0,8,0" 
+                    <Button x:Name="BtnDiscord" Content="💬 Discord" Margin="0,0,6,0" 
                             Background="#5865F2" Foreground="White" BorderThickness="0" 
-                            Padding="10,5" Cursor="Hand" FontWeight="SemiBold" FontSize="12"
+                            Padding="9,5" Cursor="{DynamicResource ThemeCursorHand}" FontWeight="SemiBold" FontSize="11.5"
                             Style="{StaticResource ModernBtn}" Click="BtnDiscord_Click"/>
 
                     <!-- Language Toggle Button -->
-                    <Button x:Name="BtnLang" Content="🌐 RU" Margin="0,0,8,0" 
-                            Style="{StaticResource ModernBtn}" Padding="10,5" FontSize="12"
+                    <Button x:Name="BtnLang" Content="🌐 RU" Margin="0,0,6,0" 
+                            Style="{StaticResource ModernBtn}" Padding="8,5" FontSize="11.5"
                             Click="BtnLang_Click"/>
 
                     <!-- Settings Button -->
-                    <Button x:Name="BtnSettings" Content="⚙ Настройки" Margin="0,0,12,0" 
-                            Style="{StaticResource ModernBtn}" Padding="10,5" FontSize="12"
+                    <Button x:Name="BtnSettings" Content="⚙ Настройки" Margin="0,0,10,0" 
+                            Style="{StaticResource ModernBtn}" Padding="9,5" FontSize="11.5"
                             Click="BtnSettings_Click"/>
 
                     <!-- Window Minimize -->
-                    <Button Content="─" Width="32" Height="32" Margin="0,0,4,0" 
-                            Background="Transparent" Foreground="{DynamicResource BrushTextSecondary}" BorderThickness="0" 
-                            FontSize="12" Cursor="Hand" Click="MinimizeBtn_Click"/>
+                    <Button Content="─" Margin="0,0,4,0" FontSize="12"
+                            Style="{StaticResource WinCtrlBtn}" Click="MinimizeBtn_Click"/>
 
                     <!-- Window Close -->
-                    <Button Content="✕" Width="32" Height="32" 
-                            Background="Transparent" Foreground="{DynamicResource BrushTextSecondary}" BorderThickness="0" 
-                            FontSize="14" Cursor="Hand" Click="CloseBtn_Click"/>
+                    <Button Content="✕" FontSize="13"
+                            Style="{StaticResource WinCloseBtn}" Click="CloseBtn_Click"/>
                 </StackPanel>
-            </DockPanel>
+            </Grid>
 
             <!-- ================= MAIN BODY ================= -->
             <Grid Grid.Row="1">
@@ -211,51 +633,106 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- LEFT: Terminal Console Card -->
-                <Border Grid.Column="0" Background="{DynamicResource BrushCardBg}" BorderBrush="{DynamicResource BrushBorder}" 
-                        BorderThickness="1" CornerRadius="{DynamicResource CornerRadiusCard}" Padding="14" Margin="0,0,12,0">
+                <Border x:Name="CardConsole" Grid.Column="0" Background="{DynamicResource BrushCardBg}" BorderBrush="{DynamicResource BrushBorder}" 
+                        BorderThickness="1" CornerRadius="{DynamicResource CornerRadiusCard}" Padding="14" Margin="0,0,12,0"
+                        Effect="{StaticResource CardShadow}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <!-- Console Header -->
                             <RowDefinition Height="Auto"/>
+                            <!-- Console Filter Bar -->
+                            <RowDefinition Height="Auto"/>
                             <!-- Console Log Box -->
                             <RowDefinition Height="*"/>
+                            <!-- Interactive Terminal CLI Input -->
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
                                 <!-- Status Indicator Dot -->
-                                <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#22C55E" Margin="0,0,8,0">
+                                <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="#22C55E" Margin="0,0,7,0">
                                     <Ellipse.Effect>
                                         <DropShadowEffect Color="#22C55E" BlurRadius="6" ShadowDepth="0"/>
                                     </Ellipse.Effect>
                                 </Ellipse>
-                                <TextBlock x:Name="LblTerminalTitle" Text="ТЕРМИНАЛ ПРОТОКОЛА" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource BrushTextPrimary}"/>
-                                <TextBlock x:Name="LblStatusText" Text="[ГОТОВ К ЗАПУСКУ]" Margin="8,0,0,0" Foreground="#22C55E" FontSize="11" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="LblTerminalTitle" Text="ТЕРМИНАЛ" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                <TextBlock x:Name="LblStatusText" Text="[ГОТОВ К ЗАПУСКУ]" Margin="7,0,0,0" Foreground="#22C55E" FontSize="11" FontWeight="SemiBold"/>
                             </StackPanel>
 
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <CheckBox x:Name="ChkAutoScroll" Content="Автоскролл" IsChecked="True" 
-                                          Foreground="{DynamicResource BrushTextSecondary}" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <Button x:Name="BtnClearLog" Content="Очистить" Style="{StaticResource ModernBtn}" 
-                                        Padding="8,3" FontSize="11" Click="BtnClearLog_Click"/>
+                                          Foreground="{DynamicResource BrushTextSecondary}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnAntiCheat" Content="🛡 Античит" Style="{StaticResource ModernBtn}" 
+                                        Padding="7,3" FontSize="10.5" Margin="0,0,4,0" ToolTip="Тест на софт, читы и аим" Click="BtnAntiCheat_Click"/>
+                                <Button x:Name="BtnDiagnostics" Content="🩺 Тест" Style="{StaticResource ModernBtn}" 
+                                        Padding="7,3" FontSize="10.5" Margin="0,0,4,0" ToolTip="Диагностика системы и сети" Click="BtnDiagnostics_Click"/>
+                                <Button x:Name="BtnExportLog" Content="💾" Width="28" Height="24" Style="{StaticResource ModernBtn}" 
+                                        Padding="0" FontSize="11.5" Margin="0,0,4,0" ToolTip="Экспортировать лог в файл" Click="BtnExportLog_Click"/>
+                                <Button x:Name="BtnCopyLog" Content="📋" Width="28" Height="24" Style="{StaticResource ModernBtn}" 
+                                        Padding="0" FontSize="11.5" Margin="0,0,4,0" ToolTip="Копировать лог в буфер обмена" Click="BtnCopyLog_Click"/>
+                                <Button x:Name="BtnClearLog" Content="🗑" Width="28" Height="24" Style="{StaticResource ModernBtn}" 
+                                        Padding="0" FontSize="11.5" ToolTip="Очистить терминал (Ctrl+L)" Click="BtnClearLog_Click"/>
                             </StackPanel>
+                        </Grid>
+
+                        <!-- Console Quick Filter & Search Row -->
+                        <DockPanel Grid.Row="1" Margin="0,0,0,6">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,8,0">
+                                <Button x:Name="BtnLogAll" Content="ВСЕ" Style="{StaticResource ModernBtn}" Padding="7,2" FontSize="10" Margin="0,0,4,0" Click="BtnLogFilter_Click" Tag="ALL"/>
+                                <Button x:Name="BtnLogMc" Content="MC" Style="{StaticResource ModernBtn}" Padding="7,2" FontSize="10" Margin="0,0,4,0" Click="BtnLogFilter_Click" Tag="MC"/>
+                                <Button x:Name="BtnLogSys" Content="SYS" Style="{StaticResource ModernBtn}" Padding="7,2" FontSize="10" Margin="0,0,4,0" Click="BtnLogFilter_Click" Tag="SYS"/>
+                                <Button x:Name="BtnLogErr" Content="ERR" Style="{StaticResource ModernBtn}" Padding="7,2" FontSize="10" Click="BtnLogFilter_Click" Tag="ERR"/>
+                            </StackPanel>
+                            <Grid>
+                                <TextBox x:Name="TxtLogSearch" Height="22"
+                                         Background="{DynamicResource BrushConsoleBg}" Foreground="{DynamicResource BrushTextPrimary}"
+                                         BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
+                                         FontFamily="{DynamicResource FontFamilyMono}" FontSize="10.5"
+                                         Padding="6,1" VerticalContentAlignment="Center"
+                                         TextChanged="TxtLogSearch_TextChanged"/>
+                                <TextBlock x:Name="TxtLogSearchHint" Text="🔍 Фильтр логов..." Foreground="{DynamicResource BrushTextSecondary}"
+                                           FontSize="10.5" VerticalAlignment="Center" Margin="8,0,0,0" IsHitTestVisible="False" Opacity="0.6"/>
+                            </Grid>
                         </DockPanel>
 
                         <!-- Console Monospace TextBox -->
-                        <TextBox x:Name="TxtConsoleLog" Grid.Row="1"
+                        <TextBox x:Name="TxtConsoleLog" Grid.Row="2"
                                  Background="{DynamicResource BrushConsoleBg}" Foreground="{DynamicResource BrushTextPrimary}" 
                                  BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" 
                                  FontFamily="{DynamicResource FontFamilyMono}" FontSize="12" 
                                  IsReadOnly="True" TextWrapping="Wrap" 
                                  VerticalScrollBarVisibility="Auto" 
                                  Padding="10" SelectionBrush="{DynamicResource BrushAccent}"/>
+
+                        <!-- Interactive Aperture Protocol Terminal CLI -->
+                        <DockPanel Grid.Row="3" Margin="0,6,0,0">
+                            <TextBlock Text="APERTURE&gt;" FontFamily="{DynamicResource FontFamilyMono}" FontWeight="Bold" FontSize="11.5"
+                                       Foreground="{DynamicResource BrushTextAccent}" VerticalAlignment="Center" Margin="2,0,6,0"/>
+                            <Grid>
+                                <TextBox x:Name="TxtTerminalCmd" Height="26"
+                                         Background="{DynamicResource BrushConsoleBg}" Foreground="{DynamicResource BrushTextPrimary}"
+                                         BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
+                                         FontFamily="{DynamicResource FontFamilyMono}" FontSize="11.5"
+                                         Padding="7,2" VerticalContentAlignment="Center"
+                                         KeyDown="TxtTerminalCmd_KeyDown" TextChanged="TxtTerminalCmd_TextChanged"/>
+                                <TextBlock x:Name="TxtTerminalCmdHint" Text="Введите команду: help, status, diag, ac, theme, egg, mods, ram, clear..."
+                                           Foreground="{DynamicResource BrushTextSecondary}" FontFamily="{DynamicResource FontFamilyMono}"
+                                           FontSize="10.5" VerticalAlignment="Center" Margin="9,0,0,0" IsHitTestVisible="False" Opacity="0.55"/>
+                            </Grid>
+                        </DockPanel>
                     </Grid>
                 </Border>
 
-                <!-- RIGHT: Retro Banner, Profile, News & Launch Section -->
+                <!-- RIGHT: Theme Banner, Profile, News & Launch Section -->
                 <Grid Grid.Column="1">
                     <Grid.RowDefinitions>
-                        <!-- 0. Dedicated Retro 1973 Logo Banner (Prominent size in Retro theme!) -->
+                        <!-- 0. Dedicated Theme Logo Banner (Retro 1973 / Modern / Changed) -->
                         <RowDefinition Height="Auto"/>
                         <!-- 1. Player Profile Card -->
                         <RowDefinition Height="Auto"/>
@@ -265,19 +742,20 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- 0. БОЛЬШОЙ РЕТРО-ЛОГОТИП 1973 ГОДА (Выделено много места, не сжато!) -->
-                    <Border Grid.Row="0" x:Name="BorderRetroLogo" 
+                    <!-- 0. ТЕМАТИЧЕСКИЙ ЛОГОТИП-БАННЕР (Modern / Changed: logo_m.png, Retro 1973: logo_1973.png) -->
+                    <Border Grid.Row="0" x:Name="BorderThemeLogo" 
                             Background="{DynamicResource BrushCardBg}" 
                             BorderBrush="{DynamicResource BrushBorder}" 
                             BorderThickness="1" 
                             CornerRadius="{DynamicResource CornerRadiusCard}" 
                             Padding="14,10" 
                             Margin="0,0,0,12"
-                            Visibility="{DynamicResource RetroBannerVisibility}"
-                            HorizontalAlignment="Stretch">
+                            Visibility="{DynamicResource ThemeBannerVisibility}"
+                            HorizontalAlignment="Stretch"
+                            Effect="{StaticResource CardShadow}">
                         <Grid HorizontalAlignment="Center">
-                            <!-- Подложка и изображение логотипа 1973 года с высоким разрешением -->
-                            <Image Source="Assets/logo_1973.png" 
+                            <!-- Подложка и изображение тематического логотипа с высоким разрешением -->
+                            <Image Source="{DynamicResource BannerLogoSource}" 
                                    MaxHeight="115" 
                                    MaxWidth="340" 
                                    Stretch="Uniform" 
@@ -287,9 +765,38 @@
                         </Grid>
                     </Border>
 
+                    <!-- 0. НОВОГОДНЯЯ ДАТА И ОБРАТНЫЙ ОТСЧЁТ (Видно только в теме New Year) -->
+                    <Border Grid.Row="0" x:Name="BorderNewYearDate"
+                            Background="{DynamicResource BrushCardBg}"
+                            BorderBrush="{DynamicResource BrushBorder}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource CornerRadiusCard}"
+                            Padding="14,12"
+                            Margin="0,0,0,12"
+                            Visibility="{DynamicResource NewYearBannerVisibility}"
+                            HorizontalAlignment="Stretch">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtNewYearDate"
+                                       Text="❄ 17 декабря 2026 ❄"
+                                       FontSize="19"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource BrushTextPrimary}"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="TxtNewYearCountdown"
+                                       Text="19:50:00 • До Нового года: 14 дн."
+                                       FontSize="11.5"
+                                       FontFamily="{DynamicResource FontFamilyMono}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource BrushTextAccent}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Border>
+
                     <!-- 1. PLAYER PROFILE CARD -->
-                    <Border Grid.Row="1" Background="{DynamicResource BrushCardBg}" BorderBrush="{DynamicResource BrushBorder}" 
-                            BorderThickness="1" CornerRadius="{DynamicResource CornerRadiusCard}" Padding="14" Margin="0,0,0,12">
+                    <Border x:Name="CardProfile" Grid.Row="1" Background="{DynamicResource BrushCardBg}" BorderBrush="{DynamicResource BrushBorder}" 
+                            BorderThickness="1" CornerRadius="{DynamicResource CornerRadiusCard}" Padding="14" Margin="0,0,0,12"
+                            Effect="{StaticResource CardShadow}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -305,7 +812,13 @@
 
                             <!-- Nickname & Mode Toggle -->
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock x:Name="LblNickname" Text="Никнейм:" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11" Margin="0,0,0,3"/>
+                                <DockPanel Margin="0,0,0,3">
+                                    <TextBlock x:Name="LblNickname" Text="Никнейм:" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11" VerticalAlignment="Center"/>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock x:Name="TxtPlaytimeHint" Text="⏱ 0м" Foreground="{DynamicResource BrushTextAccent}" FontFamily="{DynamicResource FontFamilyMono}" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <Button x:Name="BtnQuickProfiles" Content="👥" Style="{StaticResource ModernBtn}" Padding="5,1" FontSize="10.5" ToolTip="Профили и статистика (Ctrl+P)" Click="BtnQuickProfiles_Click"/>
+                                    </StackPanel>
+                                </DockPanel>
                                 
                                 <TextBox x:Name="TxtNickname" Height="32" 
                                          Background="{DynamicResource BrushConsoleBg}" Foreground="{DynamicResource BrushTextPrimary}" 
@@ -358,23 +871,27 @@
                     </Border>
 
                     <!-- 2. NEWS & CHANGELOG CARD -->
-                    <Border Grid.Row="2" Background="{DynamicResource BrushCardBg}" BorderBrush="{DynamicResource BrushBorder}" 
-                            BorderThickness="1" CornerRadius="{DynamicResource CornerRadiusCard}" Padding="14" Margin="0,0,0,12">
+                    <Border x:Name="CardNews" Grid.Row="2" Background="{DynamicResource BrushCardBg}" BorderBrush="{DynamicResource BrushBorder}" 
+                            BorderThickness="1" CornerRadius="{DynamicResource CornerRadiusCard}" Padding="14" Margin="0,0,0,12"
+                            Effect="{StaticResource CardShadow}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <!-- Tabs: Сборка / Лаунчер -->
+                            <!-- Tabs: Сборка / Лаунчер / Моды -->
                             <DockPanel Grid.Row="0" Margin="0,0,0,10">
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="BtnTabPack" Content="📦 СБОРКА" Style="{StaticResource ModernBtn}" 
-                                            Background="{DynamicResource BrushAccent}" Foreground="{DynamicResource BrushAccentText}" Margin="0,0,6,0" 
-                                            Padding="12,5" FontSize="11" FontWeight="Bold" Click="BtnTabPack_Click"/>
+                                            Background="{DynamicResource BrushAccent}" Foreground="{DynamicResource BrushAccentText}" Margin="0,0,5,0" 
+                                            Padding="9,5" FontSize="11" FontWeight="Bold" Click="BtnTabPack_Click"/>
                                     
                                     <Button x:Name="BtnTabLauncher" Content="🚀 ЛАУНЧЕР" Style="{StaticResource ModernBtn}" 
-                                            Padding="12,5" FontSize="11" Click="BtnTabLauncher_Click"/>
+                                            Margin="0,0,5,0" Padding="9,5" FontSize="11" Click="BtnTabLauncher_Click"/>
+
+                                    <Button x:Name="BtnTabMods" Content="🧩 МОДЫ" Style="{StaticResource ModernBtn}" 
+                                            Padding="9,5" FontSize="11" Click="BtnTabMods_Click"/>
                                 </StackPanel>
                                 
                                 <Button x:Name="BtnRefreshNews" DockPanel.Dock="Right" Content="↻" Width="26" Height="26" 
@@ -389,17 +906,83 @@
                                      FontFamily="{DynamicResource FontFamilyMono}" FontSize="12" IsReadOnly="True" 
                                      TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" 
                                      Padding="10"/>
+
+                            <!-- Mods Manager Panel (Supports Drag & Drop .jar) -->
+                            <Grid x:Name="PanelMods" Grid.Row="1" Visibility="Collapsed"
+                                  AllowDrop="True" DragOver="PanelMods_DragOver" Drop="PanelMods_Drop">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Поиск по модам, массовые кнопки и счётчик -->
+                                <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                                        <Button x:Name="BtnModsAllOn" Content="✓" ToolTip="Включить все" Style="{StaticResource ModernBtn}" Padding="5,2" FontSize="10" Margin="0,0,3,0" Click="BtnModsAllOn_Click"/>
+                                        <Button x:Name="BtnModsAllOff" Content="✕" ToolTip="Снять все" Style="{StaticResource ModernBtn}" Padding="5,2" FontSize="10" Margin="0,0,6,0" Click="BtnModsAllOff_Click"/>
+                                        <TextBlock x:Name="TxtModsCount" Text="0 / 0"
+                                                   Foreground="{DynamicResource BrushTextAccent}" FontFamily="{DynamicResource FontFamilyMono}"
+                                                   FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <Grid>
+                                        <TextBox x:Name="TxtModSearch" Height="26"
+                                                 Background="{DynamicResource BrushConsoleBg}" Foreground="{DynamicResource BrushTextPrimary}"
+                                                 BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1"
+                                                 FontFamily="{DynamicResource FontFamilyMono}" FontSize="11"
+                                                 Padding="7,3" VerticalContentAlignment="Center"
+                                                 TextChanged="TxtModSearch_TextChanged"/>
+                                        <TextBlock x:Name="TxtModSearchHint" Text="🔍 Поиск модов..."
+                                                   Foreground="{DynamicResource BrushTextSecondary}" FontSize="11"
+                                                   VerticalAlignment="Center" Margin="9,0,0,0" IsHitTestVisible="False" Opacity="0.65"/>
+                                    </Grid>
+                                </DockPanel>
+
+                                <Border Grid.Row="1" Background="{DynamicResource BrushConsoleBg}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" Padding="6">
+                                    <Grid>
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                            <StackPanel x:Name="ModsListPanel"/>
+                                        </ScrollViewer>
+                                        <TextBlock x:Name="TxtModsEmpty"
+                                                   Text="Моды не найдены.&#x0a;Запустите игру для загрузки сборки или добавьте .jar файлы."
+                                                   Foreground="{DynamicResource BrushTextSecondary}"
+                                                   FontSize="11" TextWrapping="Wrap" TextAlignment="Center"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Margin="12" Visibility="Collapsed"/>
+                                    </Grid>
+                                </Border>
+
+                                <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button x:Name="BtnApplyMods" Content="✓ Применить" Style="{StaticResource ModernBtn}"
+                                                Background="{DynamicResource BrushAccent}" Foreground="{DynamicResource BrushAccentText}"
+                                                Padding="10,4" FontSize="11" FontWeight="Bold" Margin="0,0,5,0"
+                                                Click="BtnApplyMods_Click"/>
+                                        <Button x:Name="BtnAddMod" Content="+ Добавить" Style="{StaticResource ModernBtn}"
+                                                Padding="9,4" FontSize="11" Margin="0,0,5,0"
+                                                Click="BtnAddMod_Click"/>
+                                    </StackPanel>
+                                    <Button x:Name="BtnOpenModsTab" DockPanel.Dock="Right" Content="📁 Папка" Style="{StaticResource ModernBtn}"
+                                            Padding="9,4" FontSize="11" Click="BtnOpenModsTab_Click"/>
+                                </DockPanel>
+                            </Grid>
                         </Grid>
                     </Border>
 
                     <!-- 3. LAUNCH ACTION PANEL -->
-                    <Border Grid.Row="3" Background="{DynamicResource BrushCardBg}" BorderBrush="{DynamicResource BrushBorder}" 
-                            BorderThickness="1" CornerRadius="{DynamicResource CornerRadiusCard}" Padding="14">
+                    <Border x:Name="CardLaunch" Grid.Row="3" Background="{DynamicResource BrushCardBg}" BorderBrush="{DynamicResource BrushBorder}" 
+                            BorderThickness="1" CornerRadius="{DynamicResource CornerRadiusCard}" Padding="14"
+                            Effect="{StaticResource CardShadow}">
                         <StackPanel>
                             <!-- Server & Active Directory Info -->
                             <DockPanel Margin="0,0,0,8">
-                                <TextBlock Text="Сервер: obshaga.my-craft.cc." Foreground="{DynamicResource BrushTextSecondary}" FontSize="11"/>
-                                <TextBlock x:Name="TxtRamHint" Text="4096 MB" HorizontalAlignment="Right" Foreground="{DynamicResource BrushTextAccent}" FontSize="11" FontWeight="Bold"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Cursor="{DynamicResource ThemeCursorHand}"
+                                            MouseLeftButtonDown="ServerIp_Click" ToolTip="Нажмите, чтобы скопировать IP сервера">
+                                    <Ellipse x:Name="ServerStatusDot" Width="8" Height="8" Fill="#94A3B8" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtServerHost" Text="obshaga.my-craft.cc" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtServerOnline" Text=" • ..." Foreground="{DynamicResource BrushTextSecondary}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock x:Name="TxtRamHint" Text="4096 MB" HorizontalAlignment="Right" Foreground="{DynamicResource BrushTextAccent}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
                             </DockPanel>
 
                             <!-- Animated Progress Bar -->
@@ -415,6 +998,17 @@
 
                 </Grid>
             </Grid>
+
+            <!-- ================= SYSTEM TELEMETRY FOOTER STRIP ================= -->
+            <DockPanel Grid.Row="2" Margin="2,8,2,2">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtTelemetryRam" Text="RAM: --%" FontFamily="{DynamicResource FontFamilyMono}" FontSize="10.5" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,12,0"/>
+                    <TextBlock x:Name="TxtTelemetryDisk" Text="DISK: -- GB" FontFamily="{DynamicResource FontFamilyMono}" FontSize="10.5" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,12,0"/>
+                    <TextBlock x:Name="TxtEcoBadge" Text="⚡ ECO" FontFamily="{DynamicResource FontFamilyMono}" FontSize="10.5" FontWeight="Bold" Foreground="#4ADE80" Visibility="Collapsed"/>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Right" Text="F5: Обновить • F12: Скриншоты • Ctrl+T: Инструменты • Ctrl+,: Настройки"
+                           FontFamily="{DynamicResource FontFamilyMono}" FontSize="10" Foreground="{DynamicResource BrushTextSecondary}" Opacity="0.7" VerticalAlignment="Center"/>
+            </DockPanel>
         </Grid>
 
         <!-- CHANGED DARK LATEX DRIPPING OVERLAY (Visible in Changed Theme) -->
@@ -435,6 +1029,11 @@
         <!-- SNOWFALL OVERLAY (Visible in New Year Theme) -->
         <Canvas x:Name="SnowfallCanvas"
                 Visibility="Collapsed"
+                IsHitTestVisible="False"
+                ClipToBounds="True"/>
+
+        <!-- LIVE RANDOM EASTER EGGS OVERLAY (Triggers randomly within 1-10 min) -->
+        <Canvas x:Name="EasterEggCanvas"
                 IsHitTestVisible="False"
                 ClipToBounds="True"/>
 

@@ -357,7 +357,8 @@ namespace LauncherC.Core
             int ramMb,
             string? customJvmArgs,
             Action<string> log,
-            Action? onGameExited = null)
+            Action<int>? onGameExited = null,
+            bool autoJoinServer = true)
         {
             // Валидация объема выделяемой ОЗУ
             int safeRam = ramMb;
@@ -429,7 +430,7 @@ namespace LauncherC.Core
                 JavaPath = javaPath,
                 MaximumRamMb = safeRam,
                 ExtraJvmArguments = jvmArgs.Select(a => new MArgument(a)).ToList(),
-                ServerIp = Config.ServerHost,
+                ServerIp = autoJoinServer ? Config.ServerHost : null,
                 GameLauncherName = "ApertureLauncherC",
                 GameLauncherVersion = Config.CurrentVersion
             };
@@ -482,8 +483,10 @@ namespace LauncherC.Core
 
             process.Exited += (_, _) =>
             {
-                log(loc.Get("log_mc_exited", process.ExitCode));
-                onGameExited?.Invoke();
+                int code = 0;
+                try { code = process.ExitCode; } catch { }
+                log(loc.Get("log_mc_exited", code));
+                onGameExited?.Invoke(code);
             };
 
             log(loc["log_mc_starting"]);
