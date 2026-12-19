@@ -49,11 +49,44 @@ namespace LauncherC.Core
                 langPath = Path.Combine(Directory.GetCurrentDirectory(), "lang", $"{CurrentLanguage}.json");
             }
 
+            string? json = null;
+
             if (File.Exists(langPath))
             {
                 try
                 {
-                    string json = File.ReadAllText(langPath);
+                    json = File.ReadAllText(langPath);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[LANG ERROR] Ошибка чтения {langPath}: {ex.Message}");
+                }
+            }
+
+            // Fallback: чтение встроенного в single-file .exe ресурса lang/<langCode>.json
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                try
+                {
+                    var asm = System.Reflection.Assembly.GetExecutingAssembly();
+                    string resName = $"LauncherC.lang.{CurrentLanguage}.json";
+                    using var stream = asm.GetManifestResourceStream(resName);
+                    if (stream != null)
+                    {
+                        using var reader = new StreamReader(stream);
+                        json = reader.ReadToEnd();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"[LANG ERROR] Ошибка чтения встроенного ресурса: {ex.Message}");
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(json))
+            {
+                try
+                {
                     var dict = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
                     if (dict != null)
                     {
@@ -65,7 +98,7 @@ namespace LauncherC.Core
                 }
                 catch (Exception ex)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[LANG ERROR] Ошибка загрузки {langPath}: {ex.Message}");
+                    System.Diagnostics.Debug.WriteLine($"[LANG ERROR] Ошибка парсинга локализации: {ex.Message}");
                 }
             }
 

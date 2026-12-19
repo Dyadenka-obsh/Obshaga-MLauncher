@@ -82,9 +82,9 @@ New-InstallerBanner -W 55 -H 58 -OutFile $SmallBannerPath -IsLarge $false
 if (Test-Path $PublishDir) { Remove-Item $PublishDir -Recurse -Force }
 if (-not (Test-Path $ReleaseDir)) { New-Item -ItemType Directory -Path $ReleaseDir | Out-Null }
 
-# 2. Публикация self-contained x64 сборки
-Write-Host "[1/3] Running dotnet publish (win-x64, self-contained)..." -ForegroundColor Yellow
-dotnet publish $CsprojPath -c Release -r win-x64 --self-contained true -o $PublishDir
+# 2. Публикация автономной self-contained single-file x64 сборки со встроенным .NET 10
+Write-Host "[1/3] Running dotnet publish (win-x64, self-contained single-file with embedded .NET 10)..." -ForegroundColor Yellow
+dotnet publish $CsprojPath -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o $PublishDir
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed!" }
 
 # 3. Упаковка portable .zip для автообновления (UpdateChecker)

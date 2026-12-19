@@ -11,6 +11,14 @@
     <AssemblyName>LauncherC</AssemblyName>
     <Version>3.0.2</Version>
     <Description>Aperture Science Minecraft Launcher (C# .NET 10 Fork for Project OBSHAGA)</Description>
+    <!-- Встроенный .NET 10 Desktop Runtime (игрокам не нужно устанавливать .NET отдельно) -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
 
   <ItemGroup>
@@ -32,11 +40,14 @@
     <Resource Include="Assets\logo_m.png" />
     <Resource Include="Assets\changed_runner*.png" />
     <Resource Include="Assets\Cursors\*.cur" />
+    <EmbeddedResource Include="lang\*.json" />
     <None Update="Assets\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
     </None>
     <None Update="lang\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
     </None>
   </ItemGroup>
 

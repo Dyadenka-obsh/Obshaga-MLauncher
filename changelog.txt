@@ -3,8 +3,10 @@ VERSION 3.0.2 - "FULL MULTI-LANGUAGE LOCALIZATION"
    - Localized Anti-Cheat Scanner (AntiCheatWindow), Screenshots Gallery (ScreenshotsWindow), and Aperture Toolbox (ToolboxWindow: Worlds/Backups, Shaders, Resourcepacks, Profiles).
    - Localized new Settings controls (Auto-Update toggle, Check for Updates button & statuses, custom Java hint, Files & Community header) and MainWindow terminal/mods hints & tooltips.
    - Added 95 new translation keys across lang/ru.json, lang/en.json, and lang/uk.json.
-2. Fixed Web Installer (ApertureSetup.exe) asset parsing bug: JavaScriptSerializer deserializes JSON arrays as ArrayList rather than object[], which caused attached .zip archives not to be detected.
-3. Synchronized version labels across UI, Config.cs, and project metadata to v3.0.2.
+2. Embedded .NET 10 Desktop Runtime (Self-Contained Single-File):
+   - Configured LauncherC.csproj and release builder to bundle the full .NET 10 Windows Desktop Runtime directly inside LauncherC.exe (with embedded lang/*.json fallback) so players no longer need to install .NET separately.
+3. Fixed Web Installer (ApertureSetup.exe) asset parsing bug: JavaScriptSerializer deserializes JSON arrays as ArrayList rather than object[], which caused attached .zip archives not to be detected.
+4. Synchronized version labels across UI, Config.cs, and project metadata to v3.0.2.
 
 VERSION 3.0.1 - "THUNDER, WEB INSTALLER & AUTO-UPDATE"
 1. Compact One-Click Web Installer (WebInstaller/ApertureSetup.exe — 34 KB):
