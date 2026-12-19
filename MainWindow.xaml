@@ -572,7 +572,7 @@
                             </Border>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                            <TextBlock Text="1.21.1 NeoForge • v3.0.2 • " FontSize="10.5" Foreground="{DynamicResource BrushTextSecondary}"/>
+                            <TextBlock Text="1.21.1 NeoForge • v3.0.3 • " FontSize="10.5" Foreground="{DynamicResource BrushTextSecondary}"/>
                             <TextBlock x:Name="TxtThemeBadge" Text="MODERN 2.1" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextAccent}"/>
                         </StackPanel>
                     </StackPanel>
