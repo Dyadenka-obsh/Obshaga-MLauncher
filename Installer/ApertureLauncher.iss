@@ -1,6 +1,6 @@
 #define MyAppName "Aperture Launcher"
 #ifndef MyAppVersion
-  #define MyAppVersion "2.1.0"
+  #define MyAppVersion "3.1.0"
 #endif
 #define MyAppPublisher "Aperture Science / Project OBSHAGA"
 #define MyAppURL "https://github.com/Dyadenka-obsh/Obshaga-MLauncher"

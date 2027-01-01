@@ -6,6 +6,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace LauncherC.Core
@@ -52,6 +53,10 @@ namespace LauncherC.Core
     /// </summary>
     public static class AntiCheatService
     {
+        // Shared HMAC-SHA256 secret for ApertureGuard (NeoForge 1.21.1 mod).
+        // Must match the secret compiled into the server-side ApertureGuard mod.
+        private const string ApertureGuardHmacSecret = "OBSHAGA_AG_39583ee9e61b7bcdb7c73baff9fe3adbfbeebd2c45196032ba1a82d4d9888549";
+
         // Белый список самых популярных легитимных модов с Modrinth и CurseForge (1.21.1 / NeoForge / Fabric)
         // и модов сборки OBSHAGA: для них отключаются эвристические проверки имён, но сохраняется проверка
         // на реальные пакеты чит-клиентов внутри .jar (защита от переименования чита под популярный мод).
@@ -96,7 +101,7 @@ namespace LauncherC.Core
             "travelersbackpack", "ironchest", "storagedrawers", "tconstruct", "mantle",
             "biomeswevegone", "terralith", "incendium", "nullscape", "dungeons_and_taverns",
             "cataclysm", "citadel", "lionfishapi", "azurelib", "framework", "mrcrayfish",
-            "valkyrienskies", "eureka", "clockwork", "copycats", "sliceanddice"
+            "valkyrienskies", "eureka", "clockwork", "copycats", "sliceanddice", "apertureguard"
         };
 
         // Известные чит-клиенты, гост-софт и читерские моды (точные токены без ложных срабатываний)
@@ -617,6 +622,78 @@ namespace LauncherC.Core
             sb.AppendLine($"Код верификации: {report.VerificationHash}");
             sb.AppendLine("===================================================");
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// Вычисляет детерминированный SHA-256 хэш содержимого папки mods (имя в нижнем регистре + размер каждого .jar).
+        /// </summary>
+        public static string ComputeModsDirectoryHash(string minecraftDir)
+        {
+            var sb = new StringBuilder();
+            string modsDir = Path.Combine(minecraftDir, "mods");
+            if (Directory.Exists(modsDir))
+            {
+                try
+                {
+                    var jars = Directory.GetFiles(modsDir, "*.jar", SearchOption.TopDirectoryOnly)
+                        .Select(p => new FileInfo(p))
+                        .OrderBy(fi => fi.Name.ToLowerInvariant(), StringComparer.Ordinal);
+
+                    foreach (var fi in jars)
+                    {
+                        sb.Append(fi.Name.ToLowerInvariant())
+                          .Append(':')
+                          .Append(fi.Length)
+                          .Append('\n');
+                    }
+                }
+                catch
+                {
+                    // В случае ошибки чтения папки формируется хэш собранной части
+                }
+            }
+
+            byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString()));
+            return Convert.ToHexString(hash).ToLowerInvariant();
+        }
+
+        /// <summary>
+        /// Формирует подписанный HMAC-SHA256 отчёт античита в формате <base64urlJson>.<base64urlSig>
+        /// для передачи в JVM через -Daperture.acReport и верификации модом ApertureGuard.
+        /// </summary>
+        public static string BuildSignedLauncherReport(AntiCheatReport report, string nickname, string uuid, string minecraftDir)
+        {
+            var payload = new
+            {
+                v = 1,
+                nick = nickname,
+                uuid = uuid,
+                ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                lv = Config.CurrentVersion,
+                acClean = !report.HasCritical,
+                acHash = report.VerificationHash,
+                mods = report.ScannedMods,
+                rp = report.ScannedResourcePacks,
+                proc = report.ScannedProcesses,
+                modsHash = ComputeModsDirectoryHash(minecraftDir)
+            };
+
+            string json = JsonSerializer.Serialize(payload);
+            string payloadB64 = ToBase64Url(Encoding.UTF8.GetBytes(json));
+
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(ApertureGuardHmacSecret));
+            byte[] sig = hmac.ComputeHash(Encoding.UTF8.GetBytes(payloadB64));
+            string sigB64 = ToBase64Url(sig);
+
+            return $"{payloadB64}.{sigB64}";
+        }
+
+        private static string ToBase64Url(byte[] data)
+        {
+            return Convert.ToBase64String(data)
+                .TrimEnd('=')
+                .Replace('+', '-')
+                .Replace('/', '_');
         }
 
         private static string ComputeReportHash(AntiCheatReport report)

@@ -50,7 +50,7 @@ namespace LauncherC.Core
         /// <summary>
         /// Полноценный DNS-домен игрового сервера (SRV-резолвинг без указания порта).
         /// </summary>
-        public const string ServerHost = "obshaga.my-craft.cc.";
+        public const string ServerHost = "newobshaga.my-craft.cc.";
 
         #endregion
 
@@ -99,12 +99,12 @@ namespace LauncherC.Core
         /// <summary>
         /// URL списка изменений самого лаунчера
         /// </summary>
-        public const string LauncherChangelogUrl = "https://raw.githubusercontent.com/Dyadenka-obsh/Obshaga-MLauncher/refs/heads/main/changelog.txt";
+        public const string LauncherChangelogUrl = "https://raw.githubusercontent.com/Dyadenka-obsh/Obshaga-MLauncher/refs/heads/C%23-Branch/changelog.txt";
 
         /// <summary>
-        /// Текущая версия форка LauncherC (3.0.3 Hotfix)
+        /// Текущая версия форка LauncherC (3.1.0)
         /// </summary>
-        public const string CurrentVersion = "3.0.3";
+        public const string CurrentVersion = "3.1.0";
 
         /// <summary>
         /// Репозиторий GitHub для проверки обновлений

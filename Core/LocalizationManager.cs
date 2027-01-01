@@ -111,7 +111,7 @@ namespace LauncherC.Core
         /// <summary>
         /// Получает локализованную строку по ключу с возможностью подстановки параметров {0}, {max} и т.д.
         /// </summary>
-        public string Get(string key, params object[] args)
+        public string Get(string key, params object?[] args)
         {
             if (!_strings.TryGetValue(key, out string? value) || string.IsNullOrEmpty(value))
             {
@@ -120,17 +120,21 @@ namespace LauncherC.Core
 
             if (args != null && args.Length > 0)
             {
+                if (value.Contains("{max}", StringComparison.Ordinal))
+                {
+                    value = value.Replace("{max}", "{0}", StringComparison.Ordinal);
+                }
+
                 try
                 {
-                    // Обработка именованных или индексных форматов
+                    value = string.Format(System.Globalization.CultureInfo.InvariantCulture, value, args);
+                }
+                catch
+                {
                     for (int i = 0; i < args.Length; i++)
                     {
                         value = value.Replace($"{{{i}}}", args[i]?.ToString() ?? "");
                     }
-                }
-                catch
-                {
-                    // Игнорируем ошибки форматирования
                 }
             }
 

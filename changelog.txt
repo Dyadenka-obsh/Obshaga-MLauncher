@@ -1,3 +1,15 @@
+VERSION 3.1.0 - "APERTURE GUARD, LIVE SKINS & RETRO 1973"
+1. Live Skin Head Preview (SkinPreviewService):
+   - Loads actual player skin heads (with 2nd hat/hair overlay and 10-min in-memory cache) directly from skinsystem.ely.by (Ely.by mode), official Mojang API (Microsoft mode), and local pixel-art Steve fallback (Pirate mode, offline).
+2. Signed AntiCheat Report (-Daperture.acReport) & ApertureGuard Support:
+   - Generates a pre-launch HMAC-SHA256 signed compact JSON report (including SHA-256 mods directory hash) and passes it to JVM for server-side verification by the ApertureGuard NeoForge 1.21.1 mod.
+3. Full UI, CLI & Easter Eggs Localization (RU / EN / UK) + Retro 1973 Cave Johnson Easter Eggs:
+   - Localized all remaining MainWindow UI hints, mods context menu, terminal CLI commands, pre-launch AntiCheat logs, and all Easter eggs.
+   - Added exclusive Retro 1973 Cave Johnson & anti-Black Mesa Easter eggs (1973 Intercom Alert with oscilloscope, Combustible Lemon, anti-Python / C# pride archive quotes; triggerable via `cave` / `blackmesa` / `lemon` in CLI).
+4. Fixed Localization Placeholder Formatting & Changelog Source:
+   - Upgraded LocalizationManager.Get to use string.Format (supporting format specifiers such as {1:0.0} for free disk space and update download progress) and fixed the {max} placeholder in safe RAM limit hint.
+   - Switched LauncherChangelogUrl to the C#-Branch changelog.txt on GitHub.
+
 VERSION 3.0.3 - "HOTFIX"
 1. Embedded .NET 10 Desktop Runtime (Self-Contained Single-File):
    - Bundled the full .NET 10 Windows Desktop Runtime directly inside LauncherC.exe (win-x64, single-file with compression and self-extracting native libraries) so players no longer experience launch failures even without .NET Desktop Runtime installed.
@@ -5,6 +17,7 @@ VERSION 3.0.3 - "HOTFIX"
 2. Fixed Web Installer (ApertureSetup.exe) Release Detection:
    - Fixed JSON array deserialization bug in JavaScriptSerializer (ArrayList vs object[]) that prevented ApertureSetup.exe from detecting attached .zip archives on GitHub Releases.
 3. Synchronized version metadata across Config.cs, LauncherC.csproj, and UI to v3.0.3.
+4. Updated server address to newobshaga.my-craft.cc. (DNS/SRV without explicit port).
 
 VERSION 3.0.2 - "FULL MULTI-LANGUAGE LOCALIZATION"
 1. Full RU / EN / UK Localization for All New Windows & Menus:

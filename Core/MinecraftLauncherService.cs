@@ -358,7 +358,8 @@ namespace LauncherC.Core
             string? customJvmArgs,
             Action<string> log,
             Action<int>? onGameExited = null,
-            bool autoJoinServer = true)
+            bool autoJoinServer = true,
+            string? signedAcReport = null)
         {
             // Валидация объема выделяемой ОЗУ
             int safeRam = ramMb;
@@ -405,6 +406,12 @@ namespace LauncherC.Core
             if (!jvmArgs.Any(a => a.StartsWith("-Dcustomskinloader.ignorePatchFailure=", StringComparison.OrdinalIgnoreCase)))
             {
                 jvmArgs.Add("-Dcustomskinloader.ignorePatchFailure=true");
+            }
+
+            // 5. Подписанный отчёт античита LauncherC для серверного мода ApertureGuard
+            if (!string.IsNullOrWhiteSpace(signedAcReport))
+            {
+                jvmArgs.Add($"-Daperture.acReport={signedAcReport}");
             }
 
             string cleanMinecraftDir = Path.GetFullPath(minecraftDir).TrimEnd('\\', '/');

@@ -572,7 +572,7 @@
                             </Border>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                            <TextBlock Text="1.21.1 NeoForge • v3.0.3 • " FontSize="10.5" Foreground="{DynamicResource BrushTextSecondary}"/>
+                            <TextBlock Text="1.21.1 NeoForge • v3.1.0 • " FontSize="10.5" Foreground="{DynamicResource BrushTextSecondary}"/>
                             <TextBlock x:Name="TxtThemeBadge" Text="MODERN 2.1" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextAccent}"/>
                         </StackPanel>
                     </StackPanel>
@@ -976,10 +976,10 @@
                         <StackPanel>
                             <!-- Server & Active Directory Info -->
                             <DockPanel Margin="0,0,0,8">
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Cursor="{DynamicResource ThemeCursorHand}"
+                                <StackPanel x:Name="PanelServerIp" Orientation="Horizontal" VerticalAlignment="Center" Cursor="{DynamicResource ThemeCursorHand}"
                                             MouseLeftButtonDown="ServerIp_Click" ToolTip="Нажмите, чтобы скопировать IP сервера">
                                     <Ellipse x:Name="ServerStatusDot" Width="8" Height="8" Fill="#94A3B8" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="TxtServerHost" Text="obshaga.my-craft.cc" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtServerHost" Text="newobshaga.my-craft.cc" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="TxtServerOnline" Text=" • ..." Foreground="{DynamicResource BrushTextSecondary}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <TextBlock x:Name="TxtRamHint" Text="4096 MB" HorizontalAlignment="Right" Foreground="{DynamicResource BrushTextAccent}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
@@ -1006,7 +1006,7 @@
                     <TextBlock x:Name="TxtTelemetryDisk" Text="DISK: -- GB" FontFamily="{DynamicResource FontFamilyMono}" FontSize="10.5" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,12,0"/>
                     <TextBlock x:Name="TxtEcoBadge" Text="⚡ ECO" FontFamily="{DynamicResource FontFamilyMono}" FontSize="10.5" FontWeight="Bold" Foreground="#4ADE80" Visibility="Collapsed"/>
                 </StackPanel>
-                <TextBlock DockPanel.Dock="Right" Text="F5: Обновить • F12: Скриншоты • Ctrl+T: Инструменты • Ctrl+,: Настройки"
+                <TextBlock x:Name="TxtHotkeysHint" DockPanel.Dock="Right" Text="F5: Обновить • F12: Скриншоты • Ctrl+T: Инструменты • Ctrl+,: Настройки"
                            FontFamily="{DynamicResource FontFamilyMono}" FontSize="10" Foreground="{DynamicResource BrushTextSecondary}" Opacity="0.7" VerticalAlignment="Center"/>
             </DockPanel>
         </Grid>

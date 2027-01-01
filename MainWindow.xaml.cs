@@ -36,6 +36,7 @@ namespace LauncherC
         private string _currentTab = "pack";
         private bool _isGameRunning = false;
         private PlayerProfile? _microsoftProfile;
+        private CancellationTokenSource? _avatarCts;
 
         private sealed class Snowflake
         {
@@ -504,7 +505,7 @@ namespace LauncherC
             string mcDir = SettingsManager.GetActiveMinecraftPath(_settings);
             var snap = SystemTelemetryService.Capture(mcDir);
             TxtTelemetryRam.Text = $"RAM: {snap.RamLoadPercent}% ({snap.RamUsedGb:0.0}/{snap.RamTotalGb:0.0} GB)";
-            TxtTelemetryDisk.Text = $"DISK {snap.DiskRoot}: {snap.DiskFreeGb:0.0} GB free";
+            TxtTelemetryDisk.Text = _loc.Get("telemetry_disk", snap.DiskRoot, snap.DiskFreeGb);
             TxtEcoBadge.Visibility = _settings.EcoMode ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -2392,7 +2393,9 @@ namespace LauncherC
             else if (ThemeManager.CurrentTheme == AppTheme.Retro)
             {
                 pool.Add(StartRetroCrtGlitchEasterEgg);
-                pool.Add(StartRetroCrtGlitchEasterEgg);
+                pool.Add(StartCaveBlackMesaAlertEasterEgg);
+                pool.Add(StartCaveBlackMesaAlertEasterEgg);
+                pool.Add(StartCaveCombustibleLemonEasterEgg);
             }
             else if (ThemeManager.CurrentTheme == AppTheme.Changed)
             {
@@ -2472,7 +2475,7 @@ namespace LauncherC
             });
             EasterEggCanvas.Children.Add(cube);
 
-            Log("[GLaDOS] Зафиксирован несанкционированный пролёт Куба-Компаньона через тестовую камеру.");
+            Log(_loc["egg_portal_cube_log"]);
 
             BeginEasterEggAnimation(3.6, t =>
             {
@@ -2539,7 +2542,7 @@ namespace LauncherC
             EasterEggCanvas.Children.Add(creeper);
             EasterEggCanvas.Children.Add(bubble);
 
-            Log("[MINECRAFT] Sssss... Показалось, или за консолью кто-то прятался?");
+            Log(_loc["egg_creeper_log"]);
 
             BeginEasterEggAnimation(4.2, t =>
             {
@@ -2577,7 +2580,7 @@ namespace LauncherC
             cake.Children.Add(flame);
 
             EasterEggCanvas.Children.Add(cake);
-            Log("[GLaDOS] Торт — это... вполне реальный объект тестирования. Не обращайте внимания.");
+            Log(_loc["egg_cake_log"]);
 
             BeginEasterEggAnimation(4.8, t =>
             {
@@ -2620,7 +2623,7 @@ namespace LauncherC
                 sparks.Add((dot, cx, cy, Math.Cos(ang) * spd, Math.Sin(ang) * spd));
             }
 
-            Log("[NEW YEAR] 🎆 В небе над лабораторией замечен праздничный салют!");
+            Log(_loc["egg_firework_log"]);
 
             BeginEasterEggAnimation(2.4, t =>
             {
@@ -2655,13 +2658,19 @@ namespace LauncherC
             };
             EasterEggCanvas.Children.Add(band);
 
-            string[] quotes =
+            string[] quoteKeys =
             {
-                "«Если жизнь даёт тебе лимоны — не делай лимонад! Заставь жизнь забрать их обратно!» — Кейв Джонсон (1973)",
-                "«Мы делаем то, что должны, потому что можем.» — Архив Aperture Science 1973",
-                "«Наука — это не вопрос 'почему?', а вопрос 'почему бы и нет?'» — Кейв Джонсон"
+                "egg_retro_cave_1",
+                "egg_retro_cave_2",
+                "egg_retro_cave_3",
+                "egg_retro_cave_4",
+                "egg_retro_cave_5",
+                "egg_retro_cave_6",
+                "egg_retro_cave_7",
+                "egg_retro_cave_8",
+                "egg_retro_cave_9"
             };
-            Log($"[1973 ARCHIVE] {quotes[_rng.Next(quotes.Length)]}");
+            Log(_loc[quoteKeys[_rng.Next(quoteKeys.Length)]]);
 
             BeginEasterEggAnimation(1.8, t =>
             {
@@ -2686,7 +2695,7 @@ namespace LauncherC
             EasterEggCanvas.Children.Add(badge);
 
             double h = ActualHeight > 0 ? ActualHeight : 720;
-            Log("[LAB-07] Объект ускорился и перепрыгнул лужу латекса!");
+            Log(_loc["egg_changed_jump_log"]);
 
             BeginEasterEggAnimation(1.5, t =>
             {
@@ -2715,7 +2724,7 @@ namespace LauncherC
 
             var label = new TextBlock
             {
-                Text = "КОСМОООС! Я В КОСМОСЕ!",
+                Text = _loc["egg_space_core_label"],
                 Foreground = new SolidColorBrush(Color.FromRgb(0xFD, 0xE0, 0x47)),
                 FontFamily = new FontFamily("Consolas"),
                 FontSize = 11,
@@ -2724,7 +2733,7 @@ namespace LauncherC
             EasterEggCanvas.Children.Add(core);
             EasterEggCanvas.Children.Add(label);
 
-            Log("[SPACE CORE] СПЕЕЕЙС! Космос! Я в космосе! Посмотрите на меня — я в космосе!");
+            Log(_loc["egg_space_core_log"]);
 
             BeginEasterEggAnimation(4.2, t =>
             {
@@ -2772,7 +2781,7 @@ namespace LauncherC
                 particles.Add((r, px, py, (_rng.NextDouble() - 0.5) * 2.2, (_rng.NextDouble() - 0.5) * 2.2));
             }
 
-            Log("[ENDERMAN] *звук телепортации* ...Не смотри ему в глаза.");
+            Log(_loc["egg_enderman_log"]);
 
             BeginEasterEggAnimation(2.8, t =>
             {
@@ -2785,6 +2794,261 @@ namespace LauncherC
                     particles[i] = pt;
                     Canvas.SetLeft(pt.R, pt.X); Canvas.SetTop(pt.R, pt.Y);
                     pt.R.Opacity = op * 0.75;
+                }
+            });
+        }
+
+        // 9. Интерком Кейва Джонсона 1973: Тревога Black Mesa (эксклюзив Retro 1973)
+        private void StartCaveBlackMesaAlertEasterEgg()
+        {
+            double w = ActualWidth > 0 ? ActualWidth : 1080;
+            const double bannerW = 430;
+            double bannerX = Math.Max(20, (w - bannerW) * 0.5);
+
+            var amber = CreateFrozenBrush(0xD4, 0xAF, 0x37);
+            var red = CreateFrozenBrush(0xEF, 0x44, 0x44);
+            var cream = CreateFrozenBrush(0xFE, 0xF3, 0xC7);
+            var bg = new SolidColorBrush(Color.FromArgb(232, 27, 16, 7));
+            bg.Freeze();
+
+            var stampBorder = new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(55, 239, 68, 68)),
+                BorderBrush = red,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(3),
+                Padding = new Thickness(6, 2, 6, 2),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Child = new TextBlock
+                {
+                    Text = _loc["egg_cave_bm_banner_stamp"],
+                    Foreground = red,
+                    FontFamily = new FontFamily("Consolas"),
+                    FontSize = 10.5,
+                    FontWeight = FontWeights.Bold
+                }
+            };
+
+            var headerGrid = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+            DockPanel.SetDock(stampBorder, Dock.Right);
+            headerGrid.Children.Add(stampBorder);
+            headerGrid.Children.Add(new TextBlock
+            {
+                Text = _loc["egg_cave_bm_banner_title"],
+                Foreground = amber,
+                FontFamily = new FontFamily("Consolas"),
+                FontSize = 11,
+                FontWeight = FontWeights.Bold,
+                VerticalAlignment = VerticalAlignment.Center
+            });
+
+            var wavePanel = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Height = 20
+            };
+            var bars = new List<Rectangle>();
+            for (int i = 0; i < 16; i++)
+            {
+                var bar = new Rectangle
+                {
+                    Width = 5,
+                    Height = 6,
+                    Fill = amber,
+                    Margin = new Thickness(2, 0, 2, 0),
+                    VerticalAlignment = VerticalAlignment.Bottom
+                };
+                bars.Add(bar);
+                wavePanel.Children.Add(bar);
+            }
+
+            string[] rantKeys =
+            {
+                "egg_cave_bm_rant_1",
+                "egg_cave_bm_rant_2",
+                "egg_cave_bm_rant_3",
+                "egg_cave_bm_rant_4"
+            };
+            string rantText = _loc[rantKeys[_rng.Next(rantKeys.Length)]];
+
+            var content = new StackPanel();
+            content.Children.Add(headerGrid);
+            content.Children.Add(wavePanel);
+            content.Children.Add(new TextBlock
+            {
+                Text = rantText,
+                Foreground = cream,
+                FontFamily = new FontFamily("Consolas"),
+                FontSize = 10.5,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 6, 0, 0)
+            });
+
+            var banner = new Border
+            {
+                Width = bannerW,
+                Background = bg,
+                BorderBrush = amber,
+                BorderThickness = new Thickness(1.8),
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(12, 8, 12, 8),
+                Child = content,
+                Opacity = 0
+            };
+
+            Canvas.SetLeft(banner, bannerX);
+            Canvas.SetTop(banner, -110);
+            EasterEggCanvas.Children.Add(banner);
+
+            Log(rantText);
+
+            BeginEasterEggAnimation(4.8, t =>
+            {
+                double y;
+                double op;
+                if (t < 0.45)
+                {
+                    double p = t / 0.45;
+                    y = -110 + p * 126;
+                    op = p;
+                }
+                else if (t < 4.25)
+                {
+                    y = 16;
+                    op = 1.0;
+                }
+                else
+                {
+                    double p = (t - 4.25) / 0.55;
+                    y = 16 - p * 126;
+                    op = Math.Max(0, 1.0 - p);
+                }
+
+                Canvas.SetTop(banner, y);
+                banner.Opacity = op;
+                stampBorder.Opacity = 0.55 + 0.45 * Math.Sin(t * 14.0);
+
+                for (int i = 0; i < bars.Count; i++)
+                {
+                    double wave = 0.5 + 0.5 * Math.Sin(t * 16.0 + i * 0.75) * Math.Cos(t * 7.0 - i * 0.4);
+                    bars[i].Height = 4.0 + wave * 15.0;
+                }
+            });
+        }
+
+        // 10. Горючий лимон Кейва Джонсона для Black Mesa (эксклюзив Retro 1973)
+        private void StartCaveCombustibleLemonEasterEgg()
+        {
+            double w = ActualWidth > 0 ? ActualWidth : 1080;
+            double h = ActualHeight > 0 ? ActualHeight : 720;
+
+            var lemonYellow = CreateFrozenBrush(0xFA, 0xCC, 0x15);
+            var lemonBorder = CreateFrozenBrush(0xCA, 0x8A, 0x04);
+            var leafGreen = CreateFrozenBrush(0x4A, 0xDE, 0x80);
+            var sparkOrange = CreateFrozenBrush(0xFB, 0x92, 0x3C);
+            var amber = CreateFrozenBrush(0xD4, 0xAF, 0x37);
+
+            var lemonRot = new RotateTransform(0);
+            var lemon = new Canvas
+            {
+                Width = 44,
+                Height = 32,
+                RenderTransformOrigin = new Point(0.5, 0.5),
+                RenderTransform = lemonRot
+            };
+            var body = new Ellipse { Width = 34, Height = 24, Fill = lemonYellow, Stroke = lemonBorder, StrokeThickness = 2 };
+            Canvas.SetLeft(body, 5); Canvas.SetTop(body, 6);
+            lemon.Children.Add(body);
+            var leaf = new Ellipse { Width = 10, Height = 5, Fill = leafGreen, RenderTransform = new RotateTransform(-25) };
+            Canvas.SetLeft(leaf, 18); Canvas.SetTop(leaf, 2);
+            lemon.Children.Add(leaf);
+            var fuse = new Line { X1 = 36, Y1 = 10, X2 = 43, Y2 = 3, Stroke = amber, StrokeThickness = 2 };
+            lemon.Children.Add(fuse);
+            var fuseSpark = new Ellipse { Width = 7, Height = 7, Fill = sparkOrange };
+            Canvas.SetLeft(fuseSpark, 39); Canvas.SetTop(fuseSpark, -1);
+            lemon.Children.Add(fuseSpark);
+
+            var tag = new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(220, 27, 16, 7)),
+                BorderBrush = amber,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(3),
+                Padding = new Thickness(6, 2, 6, 2),
+                Child = new TextBlock
+                {
+                    Text = _loc["egg_cave_lemon_tag"],
+                    Foreground = lemonYellow,
+                    FontFamily = new FontFamily("Consolas"),
+                    FontSize = 10,
+                    FontWeight = FontWeights.Bold
+                }
+            };
+
+            EasterEggCanvas.Children.Add(lemon);
+            EasterEggCanvas.Children.Add(tag);
+
+            var boomSparks = new List<(Ellipse Shape, double X, double Y, double Vx, double Vy)>();
+            bool exploded = false;
+
+            Log(_loc["egg_cave_lemon_log"]);
+
+            BeginEasterEggAnimation(3.2, t =>
+            {
+                const double explodeAt = 2.0;
+                if (t < explodeAt)
+                {
+                    double p = t / explodeAt;
+                    double lx = -40 + p * (w * 0.78);
+                    double ly = h * 0.62 - Math.Sin(p * Math.PI) * (h * 0.36);
+                    Canvas.SetLeft(lemon, lx);
+                    Canvas.SetTop(lemon, ly);
+                    Canvas.SetLeft(tag, lx - 10);
+                    Canvas.SetTop(tag, ly - 24);
+                    lemonRot.Angle = p * 540.0;
+                    fuseSpark.Opacity = 0.5 + 0.5 * Math.Sin(t * 45.0);
+                }
+                else
+                {
+                    if (!exploded)
+                    {
+                        exploded = true;
+                        double ex = Canvas.GetLeft(lemon) + 22;
+                        double ey = Canvas.GetTop(lemon) + 16;
+                        lemon.Visibility = Visibility.Collapsed;
+                        tag.Visibility = Visibility.Collapsed;
+
+                        for (int i = 0; i < 18; i++)
+                        {
+                            double ang = (i / 18.0) * Math.PI * 2.0 + (_rng.NextDouble() - 0.5) * 0.2;
+                            double spd = 2.4 + _rng.NextDouble() * 3.8;
+                            var dot = new Ellipse
+                            {
+                                Width = 6,
+                                Height = 6,
+                                Fill = (i % 2 == 0) ? lemonYellow : sparkOrange
+                            };
+                            Canvas.SetLeft(dot, ex);
+                            Canvas.SetTop(dot, ey);
+                            EasterEggCanvas.Children.Add(dot);
+                            boomSparks.Add((dot, ex, ey, Math.Cos(ang) * spd, Math.Sin(ang) * spd));
+                        }
+                    }
+
+                    double fade = Math.Max(0, 1.0 - (t - explodeAt) / (3.2 - explodeAt));
+                    for (int i = 0; i < boomSparks.Count; i++)
+                    {
+                        var sp = boomSparks[i];
+                        sp.X += sp.Vx;
+                        sp.Y += sp.Vy;
+                        sp.Vy += 0.12;
+                        sp.Vx *= 0.96;
+                        boomSparks[i] = sp;
+                        Canvas.SetLeft(sp.Shape, sp.X);
+                        Canvas.SetTop(sp.Shape, sp.Y);
+                        sp.Shape.Opacity = fade;
+                    }
                 }
             });
         }
@@ -2806,9 +3070,9 @@ namespace LauncherC
             LblNickname.Text = _loc["nickname"];
             LblTerminalTitle.Text = _loc["terminal_title"];
             BtnLang.Content = "🌐 " + _loc.CurrentLanguage.ToUpperInvariant();
-            BtnToolbox.ToolTip = _loc["btn_toolbox"] + " (Ctrl+T)";
+            BtnToolbox.ToolTip = _loc["btn_toolbox_tip"];
             BtnScreenshots.ToolTip = _loc["btn_screenshots"] + " (F12)";
-            BtnSettings.Content = _loc.CurrentLanguage == "en" ? "⚙ Settings" : (_loc.CurrentLanguage == "uk" ? "⚙ Налаштування" : "⚙ Настройки");
+            BtnSettings.Content = _loc["btn_settings"];
             BtnAntiCheat.Content = _loc["btn_anticheat"];
             BtnAntiCheat.ToolTip = _loc["btn_anticheat_tip"];
             BtnDiagnostics.Content = _loc["btn_diag"];
@@ -2816,6 +3080,8 @@ namespace LauncherC
             BtnExportLog.ToolTip = _loc["btn_export_log"];
             BtnCopyLog.ToolTip = _loc["btn_copy_log"];
             BtnClearLog.ToolTip = _loc["log_clear"] + " (Ctrl+L)";
+            PanelServerIp.ToolTip = _loc["server_ip_tip"];
+            TxtHotkeysHint.Text = _loc["hotkeys_hint"];
 
             BtnLogAll.Content = _loc["log_filter_all"];
             TxtLogSearchHint.Text = _loc["log_search_hint"];
@@ -2837,10 +3103,14 @@ namespace LauncherC
 
             UpdateAuthModeDisplay();
             UpdateThemeDisplay(ThemeManager.CurrentTheme);
+            UpdatePlaytimeDisplay();
+            RefreshTelemetry();
+            UpdateNewYearDateBanner();
 
             if (!_isGameRunning && BtnPlay.IsEnabled)
             {
                 BtnPlay.Content = _loc["play"];
+                SetStatus(_loc["status_ready"], Color.FromRgb(34, 197, 94));
             }
 
             UpdateNewsDisplay();
@@ -3027,30 +3297,40 @@ namespace LauncherC
 
         private void UpdateAvatarPreview()
         {
-            string nick = TxtNickname.Text.Trim();
-            if (string.IsNullOrWhiteSpace(nick)) nick = "Dyadenka";
+            _avatarCts?.Cancel();
+            _avatarCts?.Dispose();
+            var cts = new CancellationTokenSource();
+            _avatarCts = cts;
 
+            string nick = TxtNickname.Text.Trim();
+            var mode = AuthService.ResolveAuthMode(_settings);
+            string? knownUuid = mode == AuthMode.Microsoft ? _microsoftProfile?.Uuid : null;
+
+            _ = LoadAvatarAsync(nick, mode, knownUuid, cts.Token);
+        }
+
+        private async Task LoadAvatarAsync(string nick, AuthMode mode, string? knownUuid, CancellationToken ct)
+        {
             try
             {
-                string avatarUrl = AuthService.GetAvatarUrl(nick, AuthService.ResolveAuthMode(_settings));
-                var bitmap = new BitmapImage();
-                bitmap.BeginInit();
-                bitmap.UriSource = new Uri(avatarUrl, UriKind.Absolute);
-                bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
-                bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                bitmap.DownloadCompleted += (_, _) =>
+                var avatar = await SkinPreviewService.GetAvatarAsync(nick, mode, knownUuid, ct);
+                if (ct.IsCancellationRequested) return;
+
+                await Dispatcher.InvokeAsync(() =>
                 {
-                    Dispatcher.Invoke(() => ImgAvatar.Source = bitmap);
-                };
-                bitmap.DownloadFailed += (_, _) =>
-                {
-                    Dispatcher.Invoke(() => ImgAvatar.Source = new BitmapImage(new Uri("pack://application:,,,/Assets/icon.ico")));
-                };
-                bitmap.EndInit();
+                    if (!ct.IsCancellationRequested)
+                    {
+                        ImgAvatar.Source = avatar;
+                    }
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                // Запрос отменён новым обновлением ника или режима входа
             }
             catch
             {
-                ImgAvatar.Source = new BitmapImage(new Uri("pack://application:,,,/Assets/icon.ico"));
+                // При ошибке оставляем текущий или запасной аватар
             }
         }
 
@@ -3209,19 +3489,19 @@ namespace LauncherC
 
                 // Контекстное меню на ПКМ для каждого мода
                 var ctx = new ContextMenu();
-                var miOpen = new MenuItem { Header = "📁 Показать в папке" };
+                var miOpen = new MenuItem { Header = _loc["mods_ctx_open"] };
                 miOpen.Click += (_, _) =>
                 {
                     try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{mod.FilePath}\"") { UseShellExecute = true }); } catch { }
                 };
-                var miCopy = new MenuItem { Header = "📋 Копировать название" };
+                var miCopy = new MenuItem { Header = _loc["mods_ctx_copy"] };
                 miCopy.Click += (_, _) => { try { Clipboard.SetText(mod.DisplayName); } catch { } };
-                var miDel = new MenuItem { Header = "🗑 Удалить мод" };
+                var miDel = new MenuItem { Header = _loc["mods_ctx_delete"] };
                 miDel.Click += (_, _) =>
                 {
-                    if (MessageBox.Show(this, $"Удалить файл мода {System.IO.Path.GetFileName(mod.FilePath)}?", "Удаление мода", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                    if (MessageBox.Show(this, _loc.Get("mods_delete_confirm", System.IO.Path.GetFileName(mod.FilePath)), _loc["mods_delete_title"], MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                     {
-                        try { File.Delete(mod.FilePath); Log($"[MODS] Удалён мод: {mod.DisplayName}"); LoadModsList(); }
+                        try { File.Delete(mod.FilePath); Log(_loc.Get("log_mods_deleted", mod.DisplayName)); LoadModsList(); }
                         catch (Exception ex) { Log($"[MODS ERROR] {ex.Message}"); }
                     }
                 };
@@ -3343,7 +3623,7 @@ namespace LauncherC
             if (added > 0)
             {
                 SoundEffectService.PlayThemeClick();
-                Log($"[MODS] Перетаскиванием добавлено модов: {added}.");
+                Log(_loc.Get("log_mods_dropped", added));
                 LoadModsList();
             }
         }
@@ -3388,11 +3668,11 @@ namespace LauncherC
 
             if (enabledCount > 0 || disabledCount > 0)
             {
-                Log($"[MODS] Применено: включено {enabledCount}, отключено {disabledCount}.");
+                Log(_loc.Get("log_mods_applied", enabledCount, disabledCount));
             }
             else
             {
-                Log("[MODS] Состояние модов актуально (изменений нет).");
+                Log(_loc["log_mods_unchanged"]);
             }
 
             LoadModsList();
@@ -3402,7 +3682,7 @@ namespace LauncherC
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "Выберите файлы модов (.jar)",
+                Title = _loc["mods_add_dialog_title"],
                 Filter = "Minecraft Mods (*.jar)|*.jar",
                 Multiselect = true
             };
@@ -3427,7 +3707,7 @@ namespace LauncherC
 
             if (added > 0)
             {
-                Log($"[MODS] Добавлено модов: {added}.");
+                Log(_loc.Get("log_mods_added", added));
                 LoadModsList();
             }
         }
@@ -3513,7 +3793,7 @@ namespace LauncherC
                 UpdateAuthModeDisplay();
                 UpdateAvatarPreview();
                 UpdatePlaytimeDisplay();
-                Log($"[PROFILE] Активный профиль переключён на: {prof.Nickname} ({prof.AuthMode})");
+                Log(_loc.Get("log_profile_switched", prof.Nickname, prof.AuthMode));
             };
             win.ShowDialog();
         }
@@ -3525,7 +3805,7 @@ namespace LauncherC
             try
             {
                 Clipboard.SetText(host);
-                TxtServerHost.Text = "✓ IP скопирован!";
+                TxtServerHost.Text = _loc["server_ip_copied"];
                 var restore = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.8) };
                 restore.Tick += (_, _) =>
                 {
@@ -3542,11 +3822,11 @@ namespace LauncherC
             try
             {
                 string path = LogExporterService.ExportDiagnosticLog(_settings, string.Join("\n", _logHistory));
-                Log($"[SYS] Диагностический отчёт сохранён: {path}");
+                Log(_loc.Get("log_diag_exported", path));
             }
             catch (Exception ex)
             {
-                Log($"[ERROR] Ошибка экспорта лога: {ex.Message}");
+                Log(_loc.Get("log_export_error", ex.Message));
             }
         }
 
@@ -3623,7 +3903,7 @@ namespace LauncherC
             {
                 case "help":
                 case "?":
-                    Log("[CLI] Команды: help | status | diag | ac | theme <modern/retro/newyear/changed> | ram <MB> | eco <on/off> | egg | mods | tools | shots | version | cake | clear");
+                    Log(_loc["cli_help"]);
                     break;
                 case "clear":
                 case "cls":
@@ -3632,9 +3912,9 @@ namespace LauncherC
                     break;
                 case "status":
                 case "ping":
-                    Log("[CLI] Опрос сервера obshaga.my-craft.cc...");
+                    Log(_loc.Get("cli_ping", Config.ServerHost.TrimEnd('.')));
                     await RefreshServerStatusAsync();
-                    Log($"[CLI] Статус: {TxtServerHost.Text}{TxtServerOnline.Text}");
+                    Log(_loc.Get("cli_status", TxtServerHost.Text, TxtServerOnline.Text));
                     break;
                 case "diag":
                     await DiagnosticsService.RunDiagnosticsAsync(_settings, Log);
@@ -3655,29 +3935,40 @@ namespace LauncherC
                 case "easteregg":
                     TriggerRandomEasterEgg();
                     break;
+                case "cave":
+                case "lemon":
+                    StopActiveEasterEgg();
+                    if (_rng.Next(2) == 0) StartRetroCrtGlitchEasterEgg();
+                    else StartCaveCombustibleLemonEasterEgg();
+                    break;
+                case "blackmesa":
+                case "bm":
+                    StopActiveEasterEgg();
+                    StartCaveBlackMesaAlertEasterEgg();
+                    break;
                 case "mods":
                     _currentTab = "mods";
                     UpdateNewsDisplay();
-                    Log($"[CLI] Открыта вкладка модов ({TxtModsCount.Text}).");
+                    Log(_loc.Get("cli_mods_opened", TxtModsCount.Text));
                     break;
                 case "update":
-                    Log($"[UPDATE] Проверка обновлений в GitHub ({Config.GitHubRepo})...");
+                    Log(_loc.Get("cli_update_check", Config.GitHubRepo));
                     var upd = await UpdateChecker.CheckForUpdatesAsync();
                     if (upd.HasUpdate && !string.IsNullOrEmpty(upd.ReleaseUrl))
                     {
-                        Log($"[UPDATE] Найдена новая версия {upd.LatestVersion}!");
+                        Log(_loc.Get("cli_update_found", upd.LatestVersion ?? ""));
                         var dlg = new UpdateDialog(upd, autoStart: _settings.AutoInstallUpdates) { Owner = this };
                         dlg.ShowDialog();
                     }
                     else
                     {
-                        Log($"[UPDATE] Установлена актуальная версия v{Config.CurrentVersion}.");
+                        Log(_loc.Get("cli_update_latest", Config.CurrentVersion));
                     }
                     break;
                 case "theme":
                     if (string.IsNullOrEmpty(arg))
                     {
-                        Log($"[CLI] Текущая тема: {ThemeManager.CurrentTheme}. Использование: theme modern|retro|newyear|changed");
+                        Log(_loc.Get("cli_theme_current", ThemeManager.CurrentTheme));
                     }
                     else
                     {
@@ -3686,7 +3977,7 @@ namespace LauncherC
                         _settings.Theme = ThemeManager.ToStringName(t);
                         SettingsManager.SaveSettings(_settings);
                         UpdateThemeDisplay(t);
-                        Log($"[CLI] Тема переключена на: {t}");
+                        Log(_loc.Get("cli_theme_switched", GetThemeLocalizedName(t)));
                     }
                     break;
                 case "ram":
@@ -3695,11 +3986,11 @@ namespace LauncherC
                         _settings.RamMb = newRam;
                         SettingsManager.SaveSettings(_settings);
                         TxtRamHint.Text = $"{newRam} MB";
-                        Log($"[CLI] Выделение ОЗУ установлено: {newRam} МБ.");
+                        Log(_loc.Get("cli_ram_set", newRam));
                     }
                     else
                     {
-                        Log($"[CLI] Текущее ОЗУ: {_settings.RamMb} МБ. Использование: ram 4096 (от 1024 до 32768).");
+                        Log(_loc.Get("cli_ram_usage", _settings.RamMb));
                     }
                     break;
                 case "eco":
@@ -3708,17 +3999,17 @@ namespace LauncherC
                     SettingsManager.SaveSettings(_settings);
                     UpdateThemeDisplay(ThemeManager.CurrentTheme);
                     RefreshTelemetry();
-                    Log($"[CLI] Эко-режим: {(ecoVal ? "ВКЛ (анимации приостановлены)" : "ВЫКЛ")}.");
+                    Log(ecoVal ? _loc["cli_eco_on"] : _loc["cli_eco_off"]);
                     break;
                 case "version":
                     Log($"[CLI] Aperture Science LauncherC v{Config.CurrentVersion} OMEGA (.NET 10 WPF) | Minecraft {Config.MinecraftVersion} NeoForge");
                     break;
                 case "cake":
-                    Log("[GLaDOS] 🎂 Торт — это ложь. Но сегодня можно сделать исключение.");
+                    Log(_loc["cli_cake"]);
                     StartFloatingCakeEasterEgg();
                     break;
                 default:
-                    Log($"[CLI] Неизвестная команда '{cmd}'. Введите 'help' для списка команд.");
+                    Log(_loc.Get("cli_unknown", cmd));
                     break;
             }
         }
@@ -3764,7 +4055,7 @@ namespace LauncherC
                 if (!string.IsNullOrEmpty(TxtConsoleLog.Text))
                 {
                     Clipboard.SetText(TxtConsoleLog.Text);
-                    Log("[SYS] Лог терминала скопирован в буфер обмена.");
+                    Log(_loc["log_copied"]);
                 }
             }
             catch { }
@@ -3851,7 +4142,7 @@ namespace LauncherC
             var result = await UpdateChecker.CheckForUpdatesAsync();
             if (result.HasUpdate && !string.IsNullOrEmpty(result.ReleaseUrl))
             {
-                Log($"[UPDATE] Доступна новая версия {result.LatestVersion} (текущая v{Config.CurrentVersion}).");
+                Log(_loc.Get("log_update_found", result.LatestVersion ?? "", Config.CurrentVersion));
                 Dispatcher.Invoke(() =>
                 {
                     var dialog = new UpdateDialog(result, autoStart: _settings.AutoInstallUpdates) { Owner = this };
@@ -4025,15 +4316,15 @@ namespace LauncherC
                 await PackwizManager.SyncModpackAsync(mcDir, javaPath, Log);
 
                 // 4.5 Античит-проверка на софт, читы, аимбот, X-Ray и инжекторы перед запуском
-                Log("[ANTICHEAT] Запуск предполётной проверки на софт, читы и аим...");
+                Log(_loc["log_ac_preflight"]);
                 var acReport = await AntiCheatService.ScanAsync(_settings);
                 if (acReport.HasCritical)
                 {
                     foreach (var f in acReport.Findings.Where(x => x.Severity == CheatSeverity.Critical))
                     {
-                        Log($"[ANTICHEAT] ⛔ ОБНАРУЖЕНО: [{f.Category}] {f.Title}");
+                        Log(_loc.Get("log_ac_detected", f.Category, f.Title));
                     }
-                    Log("[ANTICHEAT] ⛔ Запуск игры заблокирован системой безопасности OBSHAGA!");
+                    Log(_loc["log_ac_blocked"]);
 
                     Dispatcher.Invoke(() =>
                     {
@@ -4045,12 +4336,19 @@ namespace LauncherC
                         acWin.ShowDialog();
                     });
 
-                    throw new OperationCanceledException("Запуск отменён античит-системой (обнаружен запрещённый софт).");
+                    throw new OperationCanceledException(_loc["err_ac_cancelled"]);
                 }
                 else
                 {
-                    Log($"[ANTICHEAT] Проверка пройдена: запрещённый софт и читы не обнаружены [OK] (код: {acReport.VerificationHash})");
+                    Log(_loc.Get("log_ac_passed", acReport.VerificationHash));
                 }
+
+                string signedAcReport = AntiCheatService.BuildSignedLauncherReport(
+                    acReport,
+                    profile.Nickname,
+                    profile.Uuid,
+                    mcDir);
+                Log(_loc.Get("log_ac_signed_ready", acReport.VerificationHash));
 
                 // 5. Установка Minecraft 1.21.1 и NeoForge
                 SetStatus(_loc["status_installing_game"], Color.FromRgb(255, 154, 0));
@@ -4094,6 +4392,7 @@ namespace LauncherC
                     ram,
                     _settings.JvmArguments,
                     Log,
+                    signedAcReport: signedAcReport,
                     onGameExited: exitCode =>
                     {
                         _isGameRunning = false;
